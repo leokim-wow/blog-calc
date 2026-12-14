@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>부가세 계산기 (간이과세자·일반과세자)</title>
+<meta name="description" content="매출과 매입을 넣으면 간이과세자·일반과세자 부가가치세 납부세액을 바로 계산합니다. 2026년 기준.">
+<link rel="stylesheet" href="calc.css"></head>
+<body><div class="wrap">
+<div class="top"><span>2026년 기준 · 대략 계산</span><a href="./">계산기 모음</a></div>
+<h1>부가세 계산기 (간이과세자·일반과세자)</h1>
+<p class="lead">과세유형과 매출·매입을 넣으면 낼 부가가치세를 대략 계산합니다. 간이과세자는 1년치, 일반과세자는 신고 기간(6개월) 숫자를 넣으세요.</p>
+<div class="ex"><button type="button" id="ex1">예시: 간이 음식점 매출 6,000만·매입 1,200만</button><button type="button" id="ex2">예시: 일반 매출 5,000만·매입 3,000만</button></div>
+<div class="card"><div class="form">
+  <div class="f" style="display:grid;gap:6px;font-weight:700">과세유형<div class="seg" id="type"><button type="button" data-v="s" aria-pressed="true">간이과세자</button><button type="button" data-v="g" aria-pressed="false">일반과세자</button></div></div>
+  <div class="f" id="rateBox" style="display:grid;gap:6px;font-weight:700">업종 (부가가치율)<small style="font-weight:400">15% 소매·음식점 / 20% 제조·농림어업 / 25% 숙박 / 30% 건설·운수·정보통신·그 밖의 서비스 / 40% 금융·전문서비스·부동산임대</small>
+    <div class="seg" id="rate"><button type="button" data-v="15" aria-pressed="true">15%</button><button type="button" data-v="20" aria-pressed="false">20%</button><button type="button" data-v="25" aria-pressed="false">25%</button><button type="button" data-v="30" aria-pressed="false">30%</button><button type="button" data-v="40" aria-pressed="false">40%</button></div></div>
+  <label class="f"><span id="sLbl">연 매출 (부가세 포함, 공급대가)</span><div class="inp"><input id="s" inputmode="numeric" value="6,000"><span>만원</span></div><div class="won" id="s-won"></div></label>
+  <label class="f"><span id="pLbl">세금계산서·카드 등으로 받은 매입 (부가세 포함)</span><div class="inp"><input id="p" inputmode="numeric" value="1,200"><span>만원</span></div><div class="won" id="p-won"></div></label>
+  <label class="f">카드·현금영수증 매출 발행액<small>개인사업자만 공제. 모르면 0</small><div class="inp"><input id="c" inputmode="numeric" value="0"><span>만원</span></div><div class="won" id="c-won"></div></label>
+</div>
+<div class="result" aria-live="polite"><div class="lbl">낼 부가가치세</div><div class="big" id="out">-</div><div class="sub" id="outwon"></div></div>
+<div class="steps" id="steps"></div></div>
+<div class="note">
+<p>간이과세자는 공급대가 × 업종별 부가가치율 × 10%에서 매입 공급대가의 0.5%와 카드·현금영수증 발행액의 1.3%를 뺍니다. 1년 공급대가가 4,800만 원 미만이면 납부가 면제되고(신고는 해야 함), 공제가 커도 환급은 없습니다.</p>
+<p>일반과세자는 매출의 10%(매출세액)에서 매입의 10%(매입세액)를 뺍니다. 카드·현금영수증 발행세액공제는 직전연도 공급가액 10억 원 이하 개인사업자만 받고, 낼 세금을 넘지 못합니다. 1.3%와 연 1,000만 원 한도는 2026년 12월 31일까지 적용되고, 그 뒤 공급분은 법 조문상 1%·연 500만 원입니다(부가가치세법 제46조).</p>
+<p>업종을 여러 개 하면 업종별로 나눠 계산해야 합니다. 전자신고 세액공제, 전자세금계산서 발급 세액공제, 예정부과 납부액, 의제매입세액, 가산세는 넣지 않았습니다. 정확한 금액은 홈택스나 세무서에 확인하세요.</p>
+</div>
+<a class="blog" href="https://blog.naver.com/sky_hama">자유영혼님의 블로그에서 설명 글 보기</a>
+</div>
+<script src="calc.js"></script>
+<script>
+var type,rate;
+function pick(g,v){document.querySelectorAll('#'+g+' button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===v?'true':'false');});}
+function calc(){
+  if(!type||!rate)return;
+  var tp=type(),r=+rate(),s=C.num('s'),p=C.num('p'),c=C.num('c');
+  var simple=tp==='s';
+  document.getElementById('rateBox').style.display=simple?'grid':'none';
+  document.getElementById('sLbl').textContent=simple?'연 매출 (부가세 포함, 공급대가)':'신고 기간 매출 (부가세 별도, 공급가액)';
+  document.getElementById('pLbl').textContent=simple?'세금계산서·카드 등으로 받은 매입 (부가세 포함)':'세금계산서 등으로 받은 매입 (부가세 별도)';
+  var out=document.getElementById('out'),sub=document.getElementById('outwon'),rows;
+  if(simple){
+    var base=s*r/100*0.1,pd=p*0.005,before=Math.max(0,base-pd),cd=Math.min(c*0.013,1000,before),tax=before-cd;
+    var exempt=s<4800;
+    rows=[['매출 × '+r+'% × 10%',C.won(base)],['매입 공제 (매입의 0.5%)','- '+C.won(Math.min(pd,base))],['카드 공제 전',C.won(before)],['카드·현금영수증 공제 (1.3%)','- '+C.won(cd)]];
+    if(exempt){out.textContent='0원 (납부면제)';sub.textContent='1년 공급대가 4,800만 원 미만이라 납부가 면제됩니다. 계산상 금액은 '+C.won(tax)+'이고, 신고는 해야 합니다';rows.push(['납부세액','면제',1]);}
+    else{out.textContent=C.won(tax);sub.textContent=(s>=10400?'1억 400만 원 이상이면 다음 해 7월부터 일반과세자로 바뀝니다. ':'')+'간이과세자는 환급이 없습니다';rows.push(['납부세액',C.won(tax),1]);}
+  }else{
+    var ms=s*0.1,ps=p*0.1,diff=ms-ps,cd2=diff>0?Math.min(c*0.013,1000,diff):0,tax2=diff-cd2;
+    rows=[['매출세액 (매출의 10%)',C.won(ms)],['매입세액 (매입의 10%)','- '+C.won(ps)],['카드 공제 전',diff>=0?C.won(diff):'환급 '+C.won(-diff)],['카드·현금영수증 공제 (1.3%)','- '+C.won(cd2)]];
+    if(tax2>=0){out.textContent=C.won(tax2);sub.textContent='이번 신고 기간에 낼 금액';rows.push(['납부세액',C.won(tax2),1]);}
+    else{out.textContent='환급 '+C.won(-tax2);sub.textContent='매입세액이 더 많아 돌려받는 금액';rows.push(['환급세액',C.won(-tax2),1]);}
+  }
+  C.steps(document.getElementById('steps'),rows);
+}
+type=C.seg('type',calc);rate=C.seg('rate',calc);
+C.bind(['s','p','c'],calc);calc();
+document.getElementById('ex1').onclick=function(){pick('type','s');pick('rate','15');C.set('s','6000');C.set('p','1200');C.set('c','0');};
+document.getElementById('ex2').onclick=function(){pick('type','g');C.set('s','5000');C.set('p','3000');C.set('c','0');};
+</script></body></html>

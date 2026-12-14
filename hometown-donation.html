@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>고향사랑기부 세액공제 계산기 2026</title>
+<meta name="description" content="기부액을 넣으면 2026년 고향사랑기부 세액공제액과 답례품 한도를 바로 계산합니다.">
+<link rel="stylesheet" href="calc.css"></head>
+<body><div class="wrap">
+<div class="top"><span>2026년 기부분 기준 · 대략 계산</span><a href="./">계산기 모음</a></div>
+<h1>고향사랑기부 세액공제 계산기 2026</h1>
+<p class="lead">올해 고향사랑기부 합계액을 넣으면 세금에서 빠지는 금액과 답례품 한도를 보여 줍니다. 결정세액을 넣으면 실제로 돌려받을 수 있는 몫까지 맞춰 봅니다.</p>
+<div class="ex"><button type="button" id="ex1">예시: 20만원 기부</button><button type="button" id="ex2">예시: 30만원 기부</button><button type="button" id="ex3">예시: 결정세액 6만원, 10만원 기부</button></div>
+<div class="card"><div class="form">
+  <label class="f">올해 기부액 합계<small>여러 지자체에 나눠 냈다면 모두 더한 금액. 연 2,000만 원까지</small><div class="inp"><input id="d" inputmode="numeric" value="10"><span>만원</span></div><div class="won" id="d-won"></div></label>
+  <label class="f">올해 예상 결정세액 (선택)<small>모르면 비워 두세요. 작년 원천징수영수증의 결정세액(소득세+지방소득세)을 참고하면 됩니다</small><div class="inp"><input id="t" inputmode="numeric" value=""><span>만원</span></div><div class="won" id="t-won"></div></label>
+</div>
+<div class="result" aria-live="polite"><div class="lbl">세액공제액 (지방소득세 포함)</div><div class="big" id="out">-</div><div class="sub" id="outwon"></div></div>
+<div class="steps" id="steps"></div></div>
+<div class="note">
+<p>공제율은 지방소득세를 포함해 10만 원까지 100%, 10만 원 넘고 20만 원까지 44%, 20만 원 넘는 부분 16.5%로 계산했습니다(조세특례제한법 제58조, 2026년 1월 1일 이후 기부분). 답례품은 기부액의 30% 이내입니다.</p>
+<p>공제액은 결정세액을 넘을 수 없습니다. 이 계산기는 소득세와 지방소득세를 합친 결정세액 하나로 맞춰 본 대략 값입니다. 특별재난지역 기부 우대(20만 원 초과분 33%), 다른 기부금과의 공제 순서는 넣지 않았습니다.</p>
+<p>주민등록상 주소지 시·군·구와 그 시·도에 낸 기부는 공제 대상이 아닙니다. 정확한 금액은 홈택스 연말정산 간소화 서비스나 고향사랑e음에서 확인하세요.</p>
+</div>
+<a class="blog" href="https://blog.naver.com/sky_hama">자유영혼님의 블로그에서 설명 글 보기</a>
+</div>
+<script src="calc.js"></script>
+<script>
+function calc(){
+  var d=Math.min(C.num('d'),2000),over=C.num('d')>2000;
+  var traw=String(document.getElementById('t').value||'').replace(/[^\d]/g,''),hasT=traw!=='',t=hasT?parseInt(traw,10):0;
+  var p1=Math.min(d,10),p2=Math.min(Math.max(d-10,0),10),p3=Math.max(d-20,0);
+  var c1=p1,c2=p2*0.44,c3=p3*0.165,cr=c1+c2+c3,gift=d*0.3;
+  var real=hasT?Math.min(cr,t):cr;
+  document.getElementById('out').textContent=d>0?C.won(real):'0원';
+  var s='답례품 '+C.won(gift)+' 상당은 별도';
+  if(hasT&&t<cr)s='결정세액 '+C.won(t)+'까지만 돌려받습니다. '+s;
+  if(over)s='연 한도 2,000만 원까지만 계산했습니다. '+s;
+  document.getElementById('outwon').textContent=d>0?s:'';
+  var rows=[['10만 원까지 × 100%',C.won(c1)],['10만 원 초과~20만 원 × 44%',C.won(c2)],['20만 원 초과분 × 16.5%',C.won(c3)],['공제액 (계산)',C.won(cr)]];
+  if(hasT)rows.push(['결정세액 한도',C.won(t)]);
+  rows.push(['답례품 한도 (기부액의 30%)',C.won(gift)]);
+  rows.push(['실제 세액공제',C.won(real),1]);
+  C.steps(document.getElementById('steps'),rows);
+}
+C.bind(['d','t'],calc);
+document.getElementById('ex1').onclick=function(){C.set('d','20');C.set('t','');};
+document.getElementById('ex2').onclick=function(){C.set('d','30');C.set('t','');};
+document.getElementById('ex3').onclick=function(){C.set('d','10');C.set('t','6');};
+</script></body></html>
