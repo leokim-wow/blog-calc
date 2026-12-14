@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- 새 계산기 견본. 복사해서 파일 이름(영문-하이픈.html), 제목, 입력칸, calc() 안 계산식, 주의 문구만 바꾼다.
+     금액 입력은 '만원' 단위, 연수는 data-unit="year". 결과는 #out(큰 숫자) #outwon(한 줄 설명) #steps(계산 내역).
+     글의 예시 숫자를 #ex1·#ex2 버튼에 넣고, 결과가 글과 같은지 확인한다. -->
+<title>○○ 계산기</title>
+<meta name="description" content="○○를 내 숫자로 바로 계산합니다. 2026년 기준.">
+<link rel="stylesheet" href="calc.css"></head>
+<body><div class="wrap">
+<div class="top"><span>2026년 기준 · 대략 계산</span><a href="./">계산기 모음</a></div>
+<h1>○○ 계산기</h1>
+<p class="lead">무엇을 계산하는지 한두 문장으로 씁니다.</p>
+<div class="ex"><button type="button" id="ex1">예시: 글 속 예시 1</button><button type="button" id="ex2">예시: 글 속 예시 2</button></div>
+<div class="card"><div class="form">
+  <label class="f">입력 금액<small>설명이 필요하면 여기에</small><div class="inp"><input id="a" inputmode="numeric" value="1,000"><span>만원</span></div><div class="won" id="a-won"></div></label>
+  <div class="row2">
+    <label class="f">입력 2<div class="inp"><input id="b" inputmode="numeric" value="0"><span>만원</span></div><div class="won" id="b-won"></div></label>
+    <label class="f">기간<div class="inp"><input id="y" inputmode="numeric" data-unit="year" value="1"><span>년</span></div></label>
+  </div>
+  <label class="chk"><input type="checkbox" id="opt" checked><span>선택 조건</span></label>
+</div>
+<div class="result" aria-live="polite"><div class="lbl">결과 이름</div><div class="big" id="out">-</div><div class="sub" id="outwon"></div></div>
+<div class="steps" id="steps"></div></div>
+<div class="note">
+<p>적용한 세율·한도·공식을 적습니다.</p>
+<p>반영하지 않은 항목을 적습니다. 정확한 금액은 홈택스나 해당 기관에 확인하세요.</p>
+</div>
+<a class="blog" href="https://blog.naver.com/sky_hama">자유영혼님의 블로그에서 설명 글 보기</a>
+</div>
+<script src="calc.js"></script>
+<script>
+// 세율표가 필요하면 [[상한(만원), 세율, 누진공제(만원)], ...] 로 쓰고 C.bracket(과표, T)
+function calc(){
+  var a=C.num('a'),b=C.num('b'),y=Math.floor(C.num('y')),opt=document.getElementById('opt').checked;
+  var r=Math.max(0,a-b);   // ← 계산식
+  document.getElementById('out').textContent=r>0?'약 '+C.man(r):'0원';
+  document.getElementById('outwon').textContent=r>0?C.won(r):'';
+  C.steps(document.getElementById('steps'),[['입력 금액',C.man(a)],['입력 2',C.man(b)],['결과',C.man(r),1]]);
+}
+document.getElementById('opt').addEventListener('change',calc);
+C.bind(['a','b','y'],calc);
+document.getElementById('ex1').onclick=function(){C.set('a','1000');C.set('b','0');calc();};
+document.getElementById('ex2').onclick=function(){C.set('a','2000');C.set('b','500');calc();};
+</script></body></html>
