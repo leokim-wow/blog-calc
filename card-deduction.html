@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>신용카드 소득공제 계산기 2026</title>
+<meta name="description" content="총급여와 카드 사용액을 넣으면 2026년 귀속 신용카드 소득공제액과 줄어드는 세금을 바로 계산합니다.">
+<link rel="stylesheet" href="calc.css"></head>
+<body><div class="wrap">
+<div class="top"><span>2026년 귀속 기준 · 대략 계산</span><a href="./">계산기 모음</a></div>
+<h1>신용카드 소득공제 계산기 2026</h1>
+<p class="lead">올해 1년 카드 사용액(12월 예상분 포함)을 넣으면 소득공제액과 문턱(총급여의 25%)까지 남은 금액을 보여 줍니다.</p>
+<div class="card"><div class="form">
+  <label class="f">총급여 (1년, 세전)<small>비과세 식대 등을 뺀 금액. 원천징수영수증의 총급여</small><div class="inp"><input id="pay" inputmode="numeric" value="5,000"><span>만원</span></div><div class="won" id="pay-won"></div></label>
+  <label class="f">신용카드 (공제율 15%)<div class="inp"><input id="cr" inputmode="numeric" value="1,500"><span>만원</span></div><div class="won" id="cr-won"></div></label>
+  <label class="f">체크카드·현금영수증 (30%)<div class="inp"><input id="db" inputmode="numeric" value="600"><span>만원</span></div><div class="won" id="db-won"></div></label>
+  <div class="row2">
+    <label class="f">전통시장 (40%)<div class="inp"><input id="mk" inputmode="numeric" value="50"><span>만원</span></div><div class="won" id="mk-won"></div></label>
+    <label class="f">대중교통 (40%)<div class="inp"><input id="tr" inputmode="numeric" value="80"><span>만원</span></div><div class="won" id="tr-won"></div></label>
+  </div>
+  <div class="f" style="display:grid;gap:6px;font-weight:700">자녀 수 (기본공제 대상)<div class="seg" id="kids"><button type="button" data-v="0" aria-pressed="true">없음</button><button type="button" data-v="1" aria-pressed="false">1명</button><button type="button" data-v="2" aria-pressed="false">2명 이상</button></div></div>
+  <div class="f" style="display:grid;gap:6px;font-weight:700">내 소득세율 (지방소득세 포함)<div class="seg" id="rate"><button type="button" data-v="6.6" aria-pressed="false">6.6%</button><button type="button" data-v="16.5" aria-pressed="true">16.5%</button><button type="button" data-v="26.4" aria-pressed="false">26.4%</button><button type="button" data-v="38.5" aria-pressed="false">38.5%</button></div></div>
+</div>
+<div class="result" aria-live="polite"><div class="lbl">신용카드 소득공제액</div><div class="big" id="out">-</div><div class="sub" id="outwon"></div></div>
+<div class="steps" id="steps"></div></div>
+<div class="note">
+<p>문턱은 총급여의 25%이고, 문턱만큼은 공제율이 낮은 신용카드 사용액부터 뺍니다. 기본 한도는 총급여 7천만 원 이하 300만·350만·400만 원(자녀 0·1·2명 이상), 넘으면 250만·275만·300만 원입니다.</p>
+<p>기본 한도를 넘은 경우 전통시장·대중교통 공제분은 총급여 7천만 원 이하 300만 원, 넘으면 200만 원까지 더 받는 것으로 계산했습니다. 도서·공연, 전년 대비 사용액 증가분 공제는 넣지 않았습니다.</p>
+<p>줄어드는 세금은 공제액에 고른 세율을 곱한 대략 값입니다. 정확한 금액은 홈택스 연말정산 미리보기(12월 18일까지)나 1월 간소화 서비스에서 확인하세요.</p>
+</div>
+<a class="blog" href="https://blog.naver.com/sky_hama">자유영혼님의 블로그에서 설명 글 보기</a>
+</div>
+<script src="calc.js"></script>
+<script>
+var kids,rate;
+function calc(){
+  if(!kids||!rate)return;
+  var w=C.num('pay'),c=C.num('cr'),d=C.num('db'),m=C.num('mk'),t=C.num('tr'),k=+kids(),rt=+rate();
+  var th=w*0.25,r=th,uc=Math.max(0,c-r);r=Math.max(0,r-c);var ud=Math.max(0,d-r);r=Math.max(0,r-d);
+  var um=Math.max(0,m-r);r=Math.max(0,r-m);var ut=Math.max(0,t-r);r=Math.max(0,r-t);
+  var used=c+d+m+t,left=Math.max(0,th-used);
+  var sum=uc*.15+ud*.3+um*.4+ut*.4,low=w<=7000;
+  var lim=(low?[300,350,400]:[250,275,300])[k],extraLim=low?300:200;
+  var basic=Math.min(sum,lim),extra=Math.min(Math.max(0,sum-lim),um*.4+ut*.4,extraLim),ded=basic+extra;
+  document.getElementById('out').textContent=ded>0?C.man(ded):'0원';
+  document.getElementById('outwon').textContent=ded>0?'세금 약 '+C.man(ded*rt/100)+' 줄어듦 (세율 '+rt+'% 기준)':'아직 문턱을 넘지 않았습니다. '+C.man(left)+' 더 써야 공제가 시작됩니다';
+  C.steps(document.getElementById('steps'),[
+    ['문턱 (총급여의 25%)',C.man(th)],['카드 등 사용액 합계',C.man(used)],['문턱까지 남은 금액',left>0?C.man(left):'넘음'],
+    ['공제 대상: 신용 15%',C.man(uc*.15)],['공제 대상: 체크·현금 30%',C.man(ud*.3)],['공제 대상: 시장·교통 40%',C.man((um+ut)*.4)],
+    ['기본 한도',C.man(lim)],['기본 공제',C.man(basic)],['추가 공제 (시장·교통)',C.man(extra)],['소득공제 합계',C.man(ded),1]]);
+}
+kids=C.seg('kids',calc);rate=C.seg('rate',calc);
+C.bind(['pay','cr','db','mk','tr'],calc);calc();
+</script></body></html>

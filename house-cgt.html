@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>1주택 양도세 계산기 (12억 초과 고가주택)</title>
+<meta name="description" content="1세대 1주택 비과세와 12억 원 초과분 양도세, 장기보유특별공제를 바로 계산합니다. 2026년 기준.">
+<link rel="stylesheet" href="calc.css"></head>
+<body><div class="wrap">
+<div class="top"><span>2026년 기준 · 대략 계산</span><a href="./">계산기 모음</a></div>
+<h1>1주택 양도세 계산기 (12억 초과 고가주택)</h1>
+<p class="lead">집 한 채를 팔 때 양도세를 계산합니다. 비과세 요건을 갖추고 12억 원 이하에 팔면 세금이 없고, 넘으면 넘는 비율만큼 세금이 붙습니다.</p>
+<div class="ex"><button type="button" id="ex1">예시: 15억 매도, 10년 보유·10년 거주</button><button type="button" id="ex2">예시: 15억 매도, 10년 보유·2년 거주</button></div>
+<div class="card"><div class="form">
+  <div class="row2">
+    <label class="f">판 가격 (양도가액)<div class="inp"><input id="sell" inputmode="numeric" value="150,000"><span>만원</span></div><div class="won" id="sell-won"></div></label>
+    <label class="f">산 가격 (취득가액)<div class="inp"><input id="buy" inputmode="numeric" value="60,000"><span>만원</span></div><div class="won" id="buy-won"></div></label>
+  </div>
+  <label class="f">필요경비<small>취득세, 중개수수료, 확장·샷시 같은 자본적 지출</small><div class="inp"><input id="cost" inputmode="numeric" value="0"><span>만원</span></div><div class="won" id="cost-won"></div></label>
+  <div class="row2">
+    <label class="f">보유 기간<div class="inp"><input id="hold" inputmode="numeric" data-unit="year" value="10"><span>년</span></div></label>
+    <label class="f">거주 기간<div class="inp"><input id="live" inputmode="numeric" data-unit="year" value="10"><span>년</span></div></label>
+  </div>
+  <label class="chk"><input type="checkbox" id="exempt" checked><span>1세대 1주택 비과세 요건 충족<br><small style="color:var(--sub)">2년 이상 보유, 조정대상지역에서 샀다면 2년 이상 거주</small></span></label>
+</div>
+<div class="result" aria-live="polite"><div class="lbl">양도세 (지방소득세 포함)</div><div class="big" id="out">-</div><div class="sub" id="outwon"></div></div>
+<div class="steps" id="steps"></div></div>
+<div class="note">
+<p>12억 원 초과분 계산: 전체 양도차익 × (판 가격 − 12억 원) ÷ 판 가격. 장기보유특별공제는 1주택이고 보유 3년·거주 2년 이상이면 보유(연 4%, 최대 40%)와 거주(연 4%, 최대 40%)를 더해 최대 80%, 아니면 보유 3년 6%부터 연 2%씩 최대 30%입니다.</p>
+<p>보유 2년 미만 주택은 1년 미만 70%, 1~2년 60% 세율을 적용했습니다. 기간은 잔금일 기준으로 꽉 찬 햇수만 넣으세요. 기본공제 250만 원, 지방소득세 10%를 반영했습니다.</p>
+<p>일시적 2주택, 상속주택, 분양권, 공동명의 지분 계산은 넣지 않았습니다. 정확한 세액은 홈택스나 세무사에게 확인하세요.</p>
+</div>
+<a class="blog" href="https://blog.naver.com/sky_hama">자유영혼님의 블로그에서 설명 글 보기</a>
+</div>
+<script src="calc.js"></script>
+<script>
+var T=[[1400,.06,0],[5000,.15,126],[8800,.24,576],[15000,.35,1544],[30000,.38,1994],[50000,.40,2594],[100000,.42,3594],[Infinity,.45,6594]];
+function calc(){
+  var s=C.num('sell'),b=C.num('buy'),e=C.num('cost'),h=Math.floor(C.num('hold')),l=Math.floor(C.num('live'));
+  var ex=document.getElementById('exempt').checked&&h>=2;
+  var gain=Math.max(0,s-b-e),rows=[['양도차익',C.man(gain)]];
+  if(ex&&s<=120000){
+    document.getElementById('out').textContent='0원';document.getElementById('outwon').textContent='12억 원 이하 1주택이라 전액 비과세';
+    rows.push(['과세 대상','없음 (비과세)',1]);C.steps(document.getElementById('steps'),rows);return;}
+  var tg=gain;
+  if(ex){tg=gain*(s-120000)/s;rows.push(['과세 비율 (12억 초과분)',(Math.round((s-120000)/s*1000)/10)+'%']);}
+  rows.push(['과세 대상 양도차익',C.man(tg)]);
+  var r=0,kind='';
+  if(h>=3&&ex&&l>=2){r=Math.min(40,4*h)+Math.min(40,4*l);kind='1주택 특례';}
+  else if(h>=3){r=Math.min(30,6+2*(h-3));kind='일반';}
+  rows.push(['장기보유특별공제'+(kind?' ('+kind+')':''),r+'%']);
+  var inc=tg*(1-r/100),base=Math.max(0,inc-250);
+  rows.push(['양도소득금액',C.man(inc)],['과세표준 (기본공제 250만 원 뺀 값)',C.man(base)]);
+  var tax=h<1?base*.7:h<2?base*.6:C.bracket(base,T);
+  var loc=tax*0.1,tot=tax+loc;
+  rows.push(['양도소득세'+(h<2?' (단기 '+(h<1?'70':'60')+'%)':''),C.man(tax)],['지방소득세 10%',C.man(loc)],['합계',C.man(tot),1]);
+  document.getElementById('out').textContent=tot>0?'약 '+C.man(tot):'0원';
+  document.getElementById('outwon').textContent=tot>0?'양도소득세 '+C.won(tax)+' + 지방소득세 '+C.won(loc):'';
+  C.steps(document.getElementById('steps'),rows);
+}
+document.getElementById('exempt').addEventListener('change',calc);
+C.bind(['sell','buy','cost','hold','live'],calc);
+function ex(h,l){C.set('sell','150000');C.set('buy','60000');C.set('cost','0');C.set('hold',h);C.set('live',l);document.getElementById('exempt').checked=true;calc();}
+document.getElementById('ex1').onclick=function(){ex('10','10');};
+document.getElementById('ex2').onclick=function(){ex('10','2');};
+</script></body></html>

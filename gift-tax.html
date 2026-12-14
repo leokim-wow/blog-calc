@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>증여세 계산기 (부모→자녀, 혼인공제)</title>
+<meta name="description" content="부모에게 받은 돈의 증여세를 혼인공제·기본공제를 넣어 바로 계산합니다. 2026년 기준.">
+<link rel="stylesheet" href="calc.css"></head>
+<body><div class="wrap">
+<div class="top"><span>2026년 기준 · 대략 계산</span><a href="./">계산기 모음</a></div>
+<h1>증여세 계산기 (부모→자녀, 혼인공제)</h1>
+<p class="lead">부모님이나 조부모님에게 받은 돈의 증여세를 계산합니다. 결혼 축의금 가운데 부모님 손님 몫을 받는 경우도 여기에 넣어 보세요.</p>
+<div class="ex"><button type="button" id="ex1">예시: 1억8천만 원, 공제 없이</button><button type="button" id="ex2">예시: 1억8천만 원, 공제 모두</button></div>
+<div class="card"><div class="form">
+  <label class="f">이번에 받는 금액<div class="inp"><input id="amt" inputmode="numeric" value="18,000"><span>만원</span></div><div class="won" id="amt-won"></div></label>
+  <label class="f">10년 안에 부모·조부모에게 이미 받은 금액<small>기본공제 5천만 원은 10년 동안 받은 돈을 합쳐서 씁니다.</small><div class="inp"><input id="prior" inputmode="numeric" value="0"><span>만원</span></div><div class="won" id="prior-won"></div></label>
+  <label class="chk"><input type="checkbox" id="basic" checked><span>기본공제 5천만 원 적용 (성인 자녀)</span></label>
+  <label class="chk"><input type="checkbox" id="mar" checked><span>혼인공제 1억 원 적용<br><small style="color:var(--sub)">혼인신고 전후 각 2년 안에 받은 돈. 출산공제와 합쳐 평생 1억 원</small></span></label>
+  <label class="f">이미 쓴 혼인·출산공제<div class="inp"><input id="used" inputmode="numeric" value="0"><span>만원</span></div><div class="won" id="used-won"></div></label>
+  <label class="chk"><input type="checkbox" id="file" checked><span>기한 안에 신고 (신고세액공제 3%)</span></label>
+</div>
+<div class="result" aria-live="polite"><div class="lbl">내야 할 증여세</div><div class="big" id="out">-</div><div class="sub" id="outwon"></div></div>
+<div class="steps" id="steps"></div></div>
+<div class="note">
+<p>세율: 과세표준 1억 원 이하 10%, 5억 원 이하 20%, 10억 원 이하 30%, 30억 원 이하 40%, 넘는 부분 50%. 산출세액이 50만 원 미만이면 내지 않습니다.</p>
+<p>10년 안에 받은 돈을 합쳐 다시 계산하는 합산과세와 이미 낸 증여세 공제는 넣지 않았습니다. 받은 적이 있다면 기본공제가 줄어드는 만큼만 반영됩니다.</p>
+<p>신고는 증여일이 속한 달 말일부터 3개월 안에 합니다. 정확한 세액은 홈택스나 세무사에게 확인하세요.</p>
+</div>
+<a class="blog" href="https://blog.naver.com/sky_hama">자유영혼님의 블로그에서 설명 글 보기</a>
+</div>
+<script src="calc.js"></script>
+<script>
+var T=[[10000,.1,0],[50000,.2,1000],[100000,.3,6000],[300000,.4,16000],[Infinity,.5,46000]];
+function calc(){
+  var a=C.num('amt'),p=C.num('prior'),u=C.num('used');
+  var basic=document.getElementById('basic').checked?Math.max(0,5000-p):0;
+  var mar=document.getElementById('mar').checked?Math.max(0,10000-u):0;
+  var ded=Math.min(a,basic+mar),base=Math.max(0,a-ded);
+  var tax=C.bracket(base,T),cut=tax<50;
+  var fin=cut?0:tax*(document.getElementById('file').checked?0.97:1);
+  document.getElementById('out').textContent=fin>0?'약 '+C.man(fin):'0원';
+  document.getElementById('outwon').textContent=fin>0?C.won(fin):(a>0?'공제 안에 들어가 세금이 없습니다':'');
+  C.steps(document.getElementById('steps'),[
+    ['받는 금액',C.man(a)],['기본공제',C.man(Math.min(a,basic))],['혼인공제',C.man(Math.max(0,ded-Math.min(a,basic)))],
+    ['과세표준',C.man(base)],['산출세액',C.man(tax)+(cut&&tax>0?' (50만 원 미만이라 0원)':'')],
+    ['신고세액공제 3%',fin>0&&document.getElementById('file').checked?'- '+C.man(tax*0.03):'0원'],['내야 할 세금',fin>0?C.man(fin):'0원',1]]);
+}
+['basic','mar','file'].forEach(function(id){document.getElementById(id).addEventListener('change',calc);});
+C.bind(['amt','prior','used'],calc);
+document.getElementById('ex1').onclick=function(){C.set('amt','18000');C.set('prior','0');C.set('used','0');
+  document.getElementById('basic').checked=false;document.getElementById('mar').checked=false;calc();};
+document.getElementById('ex2').onclick=function(){C.set('amt','18000');C.set('prior','0');C.set('used','0');
+  document.getElementById('basic').checked=true;document.getElementById('mar').checked=true;calc();};
+</script></body></html>
