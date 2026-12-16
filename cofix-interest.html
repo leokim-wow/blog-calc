@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>코픽스 변동금리 이자 계산기 (금리 재산정 때 얼마 오르나)</title>
+<meta name="description" content="대출 잔액과 직전·새 코픽스를 넣으면 금리 재산정 때 늘거나 줄어드는 연 이자와 월 이자를 계산합니다. 변동금리와 고정금리 차이도 비교합니다.">
+<link rel="stylesheet" href="calc.css"></head>
+<body><div class="wrap">
+<div class="top"><span>2026년 11월 코픽스 반영 · 대략 계산</span><a href="./">계산기 모음</a></div>
+<h1>코픽스 변동금리 이자 계산기</h1>
+<p class="lead">변동금리 대출은 금리 재산정일에 직전 코픽스와 새 코픽스의 차이만큼 이자가 바뀝니다. 대출 잔액과 두 코픽스를 넣으면 1년, 한 달 이자가 얼마나 달라지는지 보여 줍니다.</p>
+<div class="ex"><button type="button" id="ex1">예시: 3억, 3.18% → 3.74%</button><button type="button" id="ex2">예시: 1억, 3.18% → 3.74%</button><button type="button" id="ex3">예시: 5억, 3.18% → 3.74%</button></div>
+<div class="card"><div class="form">
+  <label class="f">대출 잔액<small>지금 남은 원금</small><div class="inp"><input id="a" inputmode="numeric" value="30,000"><span>만원</span></div><div class="won" id="a-won"></div></label>
+  <div class="row2">
+    <label class="f">직전 조정 때 코픽스<small>약정서·은행 앱의 기준금리</small><div class="inp"><input id="p" inputmode="decimal" value="3.18"><span>%</span></div></label>
+    <label class="f">새 코픽스<small>2026년 11월 신규취급액 기준 3.74%</small><div class="inp"><input id="n" inputmode="decimal" value="3.74"><span>%</span></div></label>
+  </div>
+  <div class="row2">
+    <label class="f">내 변동금리 (선택)<small>고정금리와 비교할 때만</small><div class="inp"><input id="v" inputmode="decimal" value=""><span>%</span></div></label>
+    <label class="f">고정금리 (선택)<small>갈아탈 상품의 금리</small><div class="inp"><input id="f" inputmode="decimal" value=""><span>%</span></div></label>
+  </div>
+</div>
+<div class="result" aria-live="polite"><div class="lbl">1년 이자 변화</div><div class="big" id="out">-</div><div class="sub" id="outwon"></div></div>
+<div class="steps" id="steps"></div></div>
+<div class="note">
+<p>계산식은 대출 잔액 × (새 코픽스 − 직전 코픽스)이고, 한 달 변화는 1년 변화를 12로 나눈 값입니다. 신규취급액 기준 코픽스는 2026년 8월 3.18%, 9월 3.43%, 10월 3.62%, 11월 3.74%입니다(은행연합회 공시).</p>
+<p>잔액이 그대로이고 가산금리와 우대금리가 바뀌지 않는다고 본 대략 값입니다. 매달 원금을 함께 갚으면 실제 증가액은 이보다 조금 작습니다. 잔액 기준·신잔액 기준 코픽스에 묶인 대출은 그 코픽스 값을 넣으세요. 중도상환수수료, 재산정 주기(6개월·12개월)는 반영하지 않았습니다.</p>
+<p>정확한 금리와 재산정일은 거래 은행 앱이나 대출 약정서에서 확인하세요.</p>
+</div>
+<a class="blog" href="https://blog.naver.com/sky_hama">자유영혼님의 블로그에서 설명 글 보기</a>
+</div>
+<script src="calc.js"></script>
+<script>
+function dec(id){var s=String(document.getElementById(id).value||'').replace(/[^\d.]/g,'');return s===''?null:parseFloat(s);}
+function pp(x){return (Math.round(x*100)/100).toFixed(2)+'%p';}
+function calc(){
+  var a=C.num('a'),p=dec('p')||0,n=dec('n')||0,v=dec('v'),f=dec('f');
+  var diff=n-p,yr=a*diff/100,mo=yr/12,abs=Math.abs(yr),up=yr>=0;
+  var word=up?'증가':'감소';
+  document.getElementById('out').textContent=a>0&&diff!==0?(up?'+':'-')+C.won(abs):'0원';
+  document.getElementById('outwon').textContent=a>0&&diff!==0?'한 달에 약 '+C.won(Math.abs(mo))+' '+word:'';
+  var rows=[['대출 잔액',C.man(a)],['코픽스 차이',(diff>=0?'+':'-')+pp(Math.abs(diff))],['1년 이자 '+word,C.won(abs)],['한 달 이자 '+word+' (÷12)',C.won(Math.abs(mo)),1]];
+  if(v!==null&&f!==null){
+    var g=a*(v-f)/100;
+    rows.push(['변동 '+v+'% − 고정 '+f+'%',(v-f>=0?'+':'-')+pp(Math.abs(v-f))]);
+    rows.push([g>=0?'고정으로 바꾸면 1년 이자 감소':'고정으로 바꾸면 1년 이자 증가',C.won(Math.abs(g)),1]);
+  }
+  C.steps(document.getElementById('steps'),rows);
+}
+C.bind(['a'],calc);
+['p','n','v','f'].forEach(function(id){document.getElementById(id).addEventListener('input',calc);});
+function ex(a){C.set('a',a);document.getElementById('p').value='3.18';document.getElementById('n').value='3.74';calc();}
+document.getElementById('ex1').onclick=function(){ex('30000');};
+document.getElementById('ex2').onclick=function(){ex('10000');};
+document.getElementById('ex3').onclick=function(){ex('50000');};
+calc();
+</script></body></html>
