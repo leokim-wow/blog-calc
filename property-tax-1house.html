@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>1주택 종부세 계산기 (2027 개편 전후 비교)</title>
+<meta name="description" content="공시가격과 실거주 여부를 넣으면 1주택 종합부동산세를 2026년 기준과 2027년 개편 기준으로 나란히 계산합니다.">
+<link rel="stylesheet" href="calc.css"></head>
+<body><div class="wrap">
+<div class="top"><span>2026년·2027년 기준 · 대략 계산</span><a href="./">계산기 모음</a></div>
+<h1>1주택 종부세 계산기</h1>
+<p class="lead">단독명의 1세대 1주택의 종합부동산세를 올해(2026년분) 기준과 바뀐 법이 적용되는 2027년분 기준으로 나란히 계산합니다. 2027년부터는 직접 사는지에 따라 빼 주는 금액이 달라집니다.</p>
+<div class="ex"><button type="button" id="ex1">예시: 공시가 20억, 실거주</button><button type="button" id="ex2">예시: 공시가 20억, 비거주</button><button type="button" id="ex3">예시: 공시가 16억, 비거주</button></div>
+<div class="card"><div class="form">
+  <label class="f">공시가격<small>부동산공시가격 알리미에서 조회한 우리 집 공시가격</small><div class="inp"><input id="p" inputmode="numeric" value="200,000"><span>만원</span></div><div class="won" id="p-won"></div></label>
+  <div class="f" style="display:grid;gap:6px;font-weight:700">실제로 살고 있나요?<div class="seg" id="live"><button type="button" data-v="1" aria-pressed="true">직접 거주</button><button type="button" data-v="0" aria-pressed="false">비거주 (전세·월세 등)</button></div></div>
+</div>
+<div class="result" aria-live="polite"><div class="lbl">2027년분 종부세 (세액공제 전)</div><div class="big" id="out">-</div><div class="sub" id="outwon"></div></div>
+<div class="steps" id="steps"></div></div>
+<div class="note">
+<p>2026년분: 공시가격에서 12억 원을 빼고 공정시장가액비율 60%를 곱해 과세표준을 구했습니다. 2027년분: 공시가격 14억 원 이하는 0원이고, 넘으면 직접 거주 14억 원, 비거주 12억 원을 빼고 70%를 곱했습니다.</p>
+<p>세율(2주택 이하)은 과세표준 3억 원 이하 0.5%, 6억 원 이하 0.7%로 같습니다. 6억~12억 원 구간은 1.0%에서 1.3%로, 12억~25억 원은 1.3%에서 1.5%로, 25억~50억 원은 1.5%에서 2.0%로, 50억~94억 원은 2.0%에서 2.7%로, 94억 원 초과는 2.7%에서 3.5%로 오릅니다.</p>
+<p>2026년 12월 국회를 통과한 종합부동산세법 개정 내용을 따랐습니다. 2027년 공정시장가액비율 70%는 법이 정한 하한이고, 실제 비율은 시행령에서 정해집니다.</p>
+<p>재산세 중복분 공제, 고령자·장기보유(거주) 세액공제, 세부담 상한(150%), 농어촌특별세(종부세의 20%)는 결과에 넣지 않았습니다. 부부 공동명의는 계산 방식이 달라 이 계산기로 볼 수 없습니다. 정확한 금액은 홈택스나 국세청 고지서로 확인하세요.</p>
+</div>
+<a class="blog" href="https://blog.naver.com/sky_hama">자유영혼님의 블로그에서 설명 글 보기</a>
+</div>
+<script src="calc.js"></script>
+<script>
+var I=Infinity;
+var T26=[[30000,.005,0],[60000,.007,60],[120000,.01,240],[250000,.013,600],[500000,.015,1100],[940000,.02,3600],[I,.027,10180]];
+var T27=[[30000,.005,0],[60000,.007,60],[120000,.013,420],[250000,.015,660],[500000,.02,1910],[940000,.027,5410],[I,.035,12930]];
+var live;
+function calc(){
+  if(!live)return;
+  var p=C.num('p'),res=live()==='1';
+  var b26=Math.max(0,(p-120000)*0.6),t26=C.bracket(b26,T26);
+  var ded27=res?140000:120000,b27=p<=140000?0:Math.max(0,(p-ded27)*0.7),t27=C.bracket(b27,T27);
+  var diff=t27-t26;
+  document.getElementById('out').textContent=t27>0?C.man(t27):'0원';
+  document.getElementById('outwon').textContent=(p<=140000?'공시가격 14억 원 이하라 2027년분은 종부세가 없습니다. ':'')+'2026년분 '+C.man(t26)+' 대비 '+(diff>0?C.man(diff)+' 늘어남':diff<0?C.man(-diff)+' 줄어듦':'변동 없음');
+  C.steps(document.getElementById('steps'),[
+    ['2026년분 과세표준 ((공시가격 − 12억) × 60%)',C.man(b26)],['2026년분 종부세',C.man(t26),1],
+    ['2027년분 기본공제 ('+(res?'직접 거주':'비거주')+')',p<=140000?'14억 원 이하 비과세':C.man(ded27)],
+    ['2027년분 과세표준 (공제 후 × 70%)',C.man(b27)],['2027년분 종부세',C.man(t27),1],
+    ['차이 (2027년 − 2026년)',(diff<0?'− ':diff>0?'+ ':'')+C.man(Math.abs(diff))],
+    ['참고: 농어촌특별세 20% 더하면 (2027년분)',C.man(t27*1.2)]]);
+}
+function pick(v){document.querySelectorAll('#live button').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.v===v?'true':'false');});}
+live=C.seg('live',calc);
+C.bind(['p'],calc);calc();
+document.getElementById('ex1').onclick=function(){C.set('p','200000');pick('1');calc();};
+document.getElementById('ex2').onclick=function(){C.set('p','200000');pick('0');calc();};
+document.getElementById('ex3').onclick=function(){C.set('p','160000');pick('0');calc();};
+</script></body></html>

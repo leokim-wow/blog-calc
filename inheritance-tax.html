@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>상속세 계산기 (가족 구성별 공제)</title>
+<meta name="description" content="상속재산과 가족 구성을 넣으면 일괄공제·배우자공제·금융재산공제를 빼고 상속세를 바로 계산합니다. 2026년 기준.">
+<link rel="stylesheet" href="calc.css"></head>
+<body><div class="wrap">
+<div class="top"><span>2026년 기준 · 대략 계산</span><a href="./">계산기 모음</a></div>
+<h1>상속세 계산기</h1>
+<p class="lead">빚과 장례비를 뺀 상속재산과 상속인 구성을 넣으면 상속공제를 빼고 상속세를 계산합니다. 배우자와 자녀가 함께 받으면 기본으로 10억 원, 자녀만 받으면 5억 원을 뺍니다.</p>
+<div class="ex"><button type="button" id="ex1">예시: 배우자+자녀 15억</button><button type="button" id="ex2">예시: 배우자+자녀 12억</button><button type="button" id="ex3">예시: 자녀만 10억</button></div>
+<div class="card"><div class="form">
+  <label class="f">상속재산<small>빚과 장례비를 뺀 금액. 10년 안에 자녀에게 증여한 재산도 더해 넣습니다</small><div class="inp"><input id="a" inputmode="numeric" value="150,000"><span>만원</span></div><div class="won" id="a-won"></div></label>
+  <div class="f" style="display:grid;gap:6px;font-weight:700">상속인 구성<div class="seg" id="fam"><button type="button" data-v="sc" aria-pressed="true">배우자+자녀</button><button type="button" data-v="c" aria-pressed="false">자녀만</button><button type="button" data-v="s" aria-pressed="false">배우자만</button></div></div>
+  <div class="row2">
+    <label class="f">자녀 수<div class="inp"><input id="n" inputmode="numeric" data-unit="year" value="2"><span>명</span></div></label>
+    <label class="f">순금융재산<small>예금·주식에서 금융 빚을 뺀 금액</small><div class="inp"><input id="f" inputmode="numeric" value="0"><span>만원</span></div><div class="won" id="f-won"></div></label>
+  </div>
+  <label class="f">배우자가 실제로 받는 금액<small>모르면 0으로 두세요. 0이면 배우자공제 최소 5억 원만 반영합니다</small><div class="inp"><input id="sp" inputmode="numeric" value="0"><span>만원</span></div><div class="won" id="sp-won"></div></label>
+</div>
+<div class="result" aria-live="polite"><div class="lbl">상속세 (세액공제 전)</div><div class="big" id="out">-</div><div class="sub" id="outwon"></div></div>
+<div class="steps" id="steps"></div></div>
+<div class="note">
+<p>공제: 배우자와 자녀가 함께 받거나 자녀만 받으면 일괄공제 5억 원(기초공제 2억 원과 자녀 1명당 5천만 원을 더한 금액이 더 크면 그 금액)을 뺍니다. 배우자 혼자 받으면 일괄공제를 쓸 수 없어 기초공제 2억 원을 뺍니다.</p>
+<p>배우자공제는 최소 5억 원이고, 배우자가 실제로 받은 금액이 더 많으면 법정상속분(배우자 1.5, 자녀 1명당 1 비율)과 30억 원 안에서 그만큼 뺍니다. 배우자만 상속인인 경우는 법정상속분을 전부로 봤습니다. 고인의 부모님이 살아 계시면 함께 상속인이 되어 한도가 달라집니다.</p>
+<p>금융재산공제는 순금융재산 2천만 원 이하는 전액, 1억 원 이하는 2천만 원, 그보다 많으면 20%를 2억 원까지 뺍니다. 세율은 과세표준 1억 원 이하 10%, 5억 원 이하 20%, 10억 원 이하 30%, 30억 원 이하 40%, 넘으면 50%입니다(상속세 및 증여세법, 2026년 12월 현재).</p>
+<p>동거주택 상속공제, 가업·영농 상속공제, 사전증여 재산에 대한 증여세액공제, 공제 종합한도, 신고세액공제(3%)는 결과에 넣지 않았습니다. 정확한 금액은 홈택스 상속세 자동계산이나 세무사에게 확인하세요.</p>
+</div>
+<a class="blog" href="https://blog.naver.com/sky_hama">자유영혼님의 블로그에서 설명 글 보기</a>
+</div>
+<script src="calc.js"></script>
+<script>
+var T=[[10000,.1,0],[50000,.2,1000],[100000,.3,6000],[300000,.4,16000],[Infinity,.5,46000]];
+var fam;
+function calc(){
+  if(!fam)return;
+  var a=C.num('a'),n=Math.floor(C.num('n')),fin=C.num('f'),sp=C.num('sp'),g=fam();
+  var hasS=g!=='c',hasC=g!=='s';
+  if(hasC&&n<1)n=1;
+  var basic=hasC?Math.max(50000,20000+5000*n):20000,basicLbl=hasC?(basic>50000?'기초공제+자녀공제':'일괄공제'):'기초공제 (일괄공제 불가)';
+  var share=hasS?(hasC?1.5/(1.5+n):1):0,lim=Math.min(a*share,300000);
+  var spDed=hasS?Math.max(50000,Math.min(sp,lim)):0;
+  var finDed=fin<=2000?fin:fin<=10000?2000:Math.min(fin*0.2,20000);
+  var ded=basic+spDed+finDed,base=Math.max(0,a-ded),tax=C.bracket(base,T);
+  document.getElementById('out').textContent=tax>0?C.man(tax):'0원';
+  document.getElementById('outwon').textContent=tax>0?C.won(tax)+' · 기한 안에 신고하면 3% 줄어 약 '+C.man(tax*0.97):'공제 합계 '+C.man(ded)+' 안이라 낼 상속세가 없습니다';
+  var rows=[['상속재산',C.man(a)],[basicLbl,C.man(basic)]];
+  if(hasS)rows.push(['배우자공제'+(sp>50000?' (법정상속분 한도 '+C.man(lim)+')':' (최소 금액)'),C.man(spDed)]);
+  rows.push(['금융재산공제',C.man(finDed)],['공제 합계',C.man(ded)],['과세표준',C.man(base)],['상속세 (세액공제 전)',C.man(tax),1]);
+  C.steps(document.getElementById('steps'),rows);
+}
+function pick(v){document.querySelectorAll('#fam button').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.v===v?'true':'false');});}
+fam=C.seg('fam',calc);
+C.bind(['a','n','f','sp'],calc);calc();
+document.getElementById('ex1').onclick=function(){C.set('a','150000');pick('sc');C.set('n','2');C.set('f','0');C.set('sp','0');calc();};
+document.getElementById('ex2').onclick=function(){C.set('a','120000');pick('sc');C.set('n','2');C.set('f','0');C.set('sp','0');calc();};
+document.getElementById('ex3').onclick=function(){C.set('a','100000');pick('c');C.set('n','2');C.set('f','0');C.set('sp','0');calc();};
+</script></body></html>
