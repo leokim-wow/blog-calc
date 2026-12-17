@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>장기수선충당금 환급액 계산기</title>
+<meta name="description" content="전세·월세로 살면서 낸 장기수선충당금을 이사할 때 집주인에게 얼마 돌려받는지 바로 계산합니다. 2026년 기준.">
+<link rel="stylesheet" href="calc.css"></head>
+<body><div class="wrap">
+<div class="top"><span>2026년 기준 · 대략 계산</span><a href="./">계산기 모음</a></div>
+<h1>장기수선충당금 환급액 계산기</h1>
+<p class="lead">전세나 월세로 사는 동안 관리비와 함께 낸 장기수선충당금은 이사할 때 집주인에게 돌려받습니다. 고지서의 월 금액이나 전용면적으로 받을 돈을 셈해 보세요.</p>
+<div class="ex"><button type="button" id="ex1">예시: 84㎡ 전국 평균 단가 2년</button><button type="button" id="ex2">예시: 월 1만5천원 24개월</button></div>
+<div class="card"><div class="form">
+  <div class="f" style="display:grid;gap:6px;font-weight:700">계산 방법<div class="seg" id="mode"><button type="button" data-v="bill" aria-pressed="false">고지서 월 금액으로</button><button type="button" data-v="area" aria-pressed="true">면적과 단가로</button></div></div>
+  <label class="f" id="f-bill">월 장기수선충당금<small>관리비 고지서의 '장기수선충당금' 줄 금액</small><div class="inp"><input id="m" inputmode="numeric" value="15,000"><span>원</span></div></label>
+  <div class="row2" id="f-area">
+    <label class="f">전용면적<div class="inp"><input id="s" inputmode="numeric" value="84"><span>㎡</span></div></label>
+    <label class="f">㎡당 월 단가<div class="inp"><input id="u" inputmode="numeric" value="342"><span>원</span></div></label>
+  </div>
+  <div class="f" id="f-rate" style="display:grid;gap:6px;font-weight:700">단가 고르기<small style="font-weight:400">우리 단지 단가를 모르면 비슷한 쪽을 누르세요</small><div class="seg" id="rate"><button type="button" data-v="180" aria-pressed="false">신축 180원</button><button type="button" data-v="342" aria-pressed="true">전국 평균 342원</button><button type="button" data-v="372" aria-pressed="false">서울 평균 372원</button><button type="button" data-v="600" aria-pressed="false">구축 600원</button></div></div>
+  <label class="f">거주 기간<small>납부확인서에 찍힌 달 수를 넣으면 가장 정확합니다</small><div class="inp"><input id="n" inputmode="numeric" data-unit="year" value="24"><span>개월</span></div></label>
+</div>
+<div class="result" aria-live="polite"><div class="lbl">집주인에게 돌려받을 금액</div><div class="big" id="out">-</div><div class="sub" id="outwon"></div></div>
+<div class="steps" id="steps"></div></div>
+<div class="note">
+<p>계산 방식: 월 장기수선충당금 × 낸 달 수. 면적으로 셈할 때는 월 금액을 전용면적 × ㎡당 단가로 잡습니다. 단가 180·342·372·600원은 블로그 글이 인용한 공동주택관리정보시스템(K-apt) 단가 정리 자료의 참고값이고, 실제 단가는 단지마다 관리규약과 장기수선계획으로 정해집니다.</p>
+<p>법정 산식(공동주택관리법 시행령 제31조 제3항)은 수선비총액 ÷ (총공급면적 × 12 × 계획기간) × 세대 공급면적입니다. 소유자가 사용자가 대신 낸 금액을 반환하는 의무는 같은 조 제8항, 관리주체의 납부확인서 발급은 제9항에 있습니다.</p>
+<p>중간에 단가가 바뀐 경우, 월 중간 입주·퇴거로 날짜만큼 나눈 경우, 계약서 특약으로 임차인이 부담하기로 한 경우는 반영하지 않았습니다. 사용검사일부터 1년이 지난 달부터 적립하므로 새 아파트는 낸 돈이 적거나 없을 수 있습니다. 정확한 금액은 관리사무소의 납부확인서로 확인하세요.</p>
+</div>
+<a class="blog" href="https://blog.naver.com/sky_hama">자유영혼님의 블로그에서 설명 글 보기</a>
+</div>
+<script src="calc.js"></script>
+<script>
+var mode,rate;
+function fmt(v){return Math.round(v).toLocaleString('ko-KR')+'원';}
+function calc(){
+  var md=mode?mode():'area',n=Math.floor(C.num('n')),mon;
+  document.getElementById('f-bill').style.display=md==='bill'?'':'none';
+  document.getElementById('f-area').style.display=md==='area'?'':'none';
+  document.getElementById('f-rate').style.display=md==='area'?'grid':'none';
+  var rows=[];
+  if(md==='bill'){mon=C.num('m');rows.push(['월 장기수선충당금',fmt(mon)]);}
+  else{var s=C.num('s'),u=C.num('u');mon=s*u;rows.push(['전용면적 × ㎡당 단가',s.toLocaleString('ko-KR')+'㎡ × '+fmt(u)]);rows.push(['월 장기수선충당금',fmt(mon)]);}
+  var tot=mon*n;
+  rows.push(['낸 달 수',n+'개월']);rows.push(['돌려받을 금액',fmt(tot),1]);
+  document.getElementById('out').textContent=tot>0?fmt(tot):'0원';
+  document.getElementById('outwon').textContent=tot>0?'약 '+C.man(tot/10000)+' · 납부확인서 합계와 대조해 보세요':'';
+  C.steps(document.getElementById('steps'),rows);
+}
+mode=C.seg('mode',calc);
+rate=C.seg('rate',function(){C.set('u',rate());});
+C.bind(['m','s','u','n'],calc);
+function pick(g,v){document.querySelectorAll('#'+g+' button').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.v===v?'true':'false');});}
+document.getElementById('ex1').onclick=function(){pick('mode','area');pick('rate','342');C.set('s','84');C.set('u','342');C.set('n','24');calc();};
+document.getElementById('ex2').onclick=function(){pick('mode','bill');C.set('m','15000');C.set('n','24');calc();};
+calc();
+</script></body></html>
