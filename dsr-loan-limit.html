@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DSR 계산기 (스트레스 DSR 주담대 한도)</title>
+<meta name="description" content="연소득과 기존 대출, 금리, 만기를 넣으면 DSR 기준 주택담보대출 한도를 계산합니다. 2026년 하반기 스트레스 금리를 수도권·지방, 금리 유형별로 반영합니다.">
+<link rel="stylesheet" href="calc.css"></head>
+<body><div class="wrap">
+<div class="top"><span>2026년 7~12월 스트레스 금리 · 대략 계산</span><a href="./">계산기 모음</a></div>
+<h1>DSR 계산기 (스트레스 DSR 주담대 한도)</h1>
+<p class="lead">연소득과 지금 있는 대출을 넣으면 DSR 기준으로 주택담보대출을 얼마까지 받을 수 있는지 계산합니다. 스트레스 금리는 한도를 계산할 때만 더하고, 실제 내는 이자에는 붙지 않습니다.</p>
+<div class="ex"><button type="button" id="ex1">예시: 연봉 6천, 수도권 변동</button><button type="button" id="ex2">예시: 연봉 6천, 지방 변동</button><button type="button" id="ex3">예시: 연봉 6천, 가산 없음</button><button type="button" id="ex4">예시: 신용대출 3천 있을 때</button></div>
+<div class="card"><div class="form">
+  <label class="f">연소득<small>세전 금액</small><div class="inp"><input id="inc" inputmode="numeric" value="6,000"><span>만원</span></div><div class="won" id="inc-won"></div></label>
+  <div class="f" style="display:grid;gap:6px;font-weight:700">집이 있는 지역<div class="seg" id="area"><button type="button" data-v="cap" aria-pressed="true">수도권·규제지역</button><button type="button" data-v="loc" aria-pressed="false">지방</button></div></div>
+  <div class="f" style="display:grid;gap:6px;font-weight:700">금리 유형<div class="seg" id="type"><button type="button" data-v="var" aria-pressed="true">변동</button><button type="button" data-v="mix" aria-pressed="false">혼합</button><button type="button" data-v="per" aria-pressed="false">주기</button><button type="button" data-v="fix" aria-pressed="false">고정</button></div></div>
+  <label class="f" id="fixbox" style="display:none">고정 기간·변동 주기<small>혼합형은 처음 고정되는 기간, 주기형은 금리가 바뀌는 간격</small><div class="inp"><input id="fy" inputmode="numeric" data-unit="year" value="5"><span>년</span></div></label>
+  <div class="row2">
+    <label class="f">주담대 금리<div class="inp"><input id="r" inputmode="decimal" value="4.5"><span>%</span></div></label>
+    <label class="f">만기<div class="inp"><input id="y" inputmode="numeric" data-unit="year" value="30"><span>년</span></div></label>
+  </div>
+  <div class="row2">
+    <label class="f">신용대출 잔액<small>마이너스통장은 한도 금액</small><div class="inp"><input id="cr" inputmode="numeric" value="0"><span>만원</span></div><div class="won" id="cr-won"></div></label>
+    <label class="f">신용대출 금리<small>연 이자율</small><div class="inp"><input id="ci" inputmode="decimal" value="5"><span>%</span></div></label>
+  </div>
+  <label class="f">다른 대출의 1년 원리금<small>신용대출을 뺀 나머지 대출. 없으면 0</small><div class="inp"><input id="ot" inputmode="numeric" value="0"><span>만원</span></div><div class="won" id="ot-won"></div></label>
+  <div class="f" style="display:grid;gap:6px;font-weight:700">대출받을 곳<div class="seg" id="bank"><button type="button" data-v="40" aria-pressed="true">은행 (40%)</button><button type="button" data-v="50" aria-pressed="false">비은행 (50%)</button></div></div>
+</div>
+<div class="result" aria-live="polite"><div class="lbl">DSR 기준 주담대 한도</div><div class="big" id="out">-</div><div class="sub" id="outwon"></div></div>
+<div class="steps" id="steps"></div></div>
+<div class="note">
+<p>DSR은 1년 원리금을 연소득으로 나눈 값입니다. 은행 40%, 비은행 50%에서 기존 대출 원리금을 뺀 금액으로 주담대 한도를 구하며, 원리금균등상환으로 계산합니다. 신용대출은 만기 5년으로 보고 잔액의 5분의 1과 1년 이자를 더합니다.</p>
+<p>변동형 스트레스 금리는 수도권·규제지역 3.0%, 지방 0.75%입니다. 30년 만기에서 고정 기간이 5~9년, 9~15년, 15~21년이면 수도권 혼합형은 이 금리의 80%, 60%, 40%, 주기형은 40%, 30%, 20%를 더합니다. 지방 혼합형은 60%, 40%, 20%, 주기형은 30%, 20%, 10%입니다. 만기가 30년이 아니면 고정 기간이 만기에서 차지하는 비율로 구간을 정합니다.</p>
+<p>총대출 1억 원 이하로 DSR 규제를 받지 않는 경우, 신용대출 잔액이 1억 원을 넘을 때 붙는 스트레스 금리, LTV는 반영하지 않았습니다. 수도권·규제지역에서 집을 살 때 적용되는 주담대 상한(집값 15억 원 이하 6억 원, 25억 원 이하 4억 원, 25억 원 초과 2억 원)과 만기 30년 제한도 따로 확인해야 합니다.</p>
+<p>2027년 1월부터는 새로 공시되는 스트레스 금리가 적용됩니다. 정확한 한도는 대출받을 금융회사에 확인하세요.</p>
+</div>
+<a class="blog" href="https://blog.naver.com/sky_hama">자유영혼님의 블로그에서 설명 글 보기</a>
+</div>
+<script src="calc.js"></script>
+<script>
+var RATIO={cap:{mix:[.8,.6,.4],per:[.4,.3,.2]},loc:{mix:[.6,.4,.2],per:[.3,.2,.1]}},BASE={cap:3,loc:.75};
+var area,type,bank;
+function stress(a,t,f,y){
+  if(t==='fix'||(t!=='var'&&f>=y))return 0;
+  if(t==='var'||f<5)return BASE[a];
+  var s=f/y;
+  return s>=.7?0:BASE[a]*RATIO[a][t][s<.3?0:s<.5?1:2];
+}
+function pct(x){return String(Math.round(x*1000)/1000)+'%';}
+// 연 원리금 1에 해당하는 대출 원금
+function pv(rate,y){var m=rate/1200,n=y*12;return (m>0?(1-Math.pow(1+m,-n))/m:n)/12;}
+function round100(v){return Math.round(v/100)*100;}
+function calc(){
+  var inc=C.num('inc'),a=area(),t=type(),y=Math.floor(C.num('y')),r=C.num('r'),cr=C.num('cr'),ot=C.num('ot'),lim=+bank();
+  document.getElementById('fixbox').style.display=(t==='mix'||t==='per')?'':'none';
+  var out=document.getElementById('out'),sub=document.getElementById('outwon'),st=document.getElementById('steps');
+  if(!(inc>0&&y>0)){out.textContent='-';sub.textContent='연소득과 만기를 넣어 주세요.';st.innerHTML='';return;}
+  var s=stress(a,t,C.num('fy'),y),cap=inc*lim/100,cy=cr/5+cr*C.num('ci')/100,room=Math.max(0,cap-cy-ot);
+  var L=room*pv(r+s,y),shown=L>=100?round100(L):Math.round(L),pay=L/pv(r,y)/12;
+  out.textContent=shown>0?'약 '+C.man(shown):'0원';
+  sub.textContent=shown>0?'이만큼 빌리면 실제 금리 '+pct(r)+'로 한 달에 약 '+C.man(pay):'기존 대출 원리금이 이미 DSR 한도를 채웠습니다.';
+  C.steps(st,[['1년 원리금 한도 (연소득 × '+lim+'%)',C.man(cap)],['신용대출 1년 원리금',C.man(cy)],['다른 대출 1년 원리금',C.man(ot)],['주담대에 쓸 수 있는 1년 원리금',C.man(room)],['스트레스 금리',s>0?'+'+pct(s):'없음'],['심사 금리',pct(r+s)],['주담대 한도',shown>0?'약 '+C.man(shown):'0원',1]]);
+}
+area=C.seg('area',calc);type=C.seg('type',calc);bank=C.seg('bank',calc);
+['r','ci'].forEach(function(id){document.getElementById(id).addEventListener('input',calc);});
+C.bind(['inc','fy','y','cr','ot'],calc);
+function pick(g,v){document.querySelector('#'+g+' [data-v="'+v+'"]').click();}
+function ex(a,t,cr){C.set('inc','6000');C.set('y','30');C.set('cr',cr);C.set('ot','0');document.getElementById('r').value='4.5';document.getElementById('ci').value='5';pick('bank','40');pick('area',a);pick('type',t);calc();}
+document.getElementById('ex1').onclick=function(){ex('cap','var','0');};
+document.getElementById('ex2').onclick=function(){ex('loc','var','0');};
+document.getElementById('ex3').onclick=function(){ex('cap','fix','0');};
+document.getElementById('ex4').onclick=function(){ex('cap','var','3000');};
+</script></body></html>
