@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>출산휴가 급여 계산기 2026</title>
+<meta name="description" content="출산휴가 90일 동안 받을 돈을 월 통상임금으로 계산하고 회사 몫과 고용보험 몫을 나눠 보여 줍니다. 2026년 기준.">
+<link rel="stylesheet" href="calc.css"></head>
+<body><div class="wrap">
+<div class="top"><span>2026년 기준 · 대략 계산</span><a href="./">계산기 모음</a></div>
+<h1>출산휴가 급여 계산기</h1>
+<p class="lead">월 통상임금을 넣으면 출산휴가 동안 받을 총액이 나옵니다. 회사가 주는 돈과 고용보험에서 나오는 돈도 나눠서 볼 수 있습니다.</p>
+<div class="ex"><button type="button" id="ex1">예시: 월 300만원, 중소기업</button><button type="button" id="ex2">예시: 월 300만원, 대기업</button></div>
+<div class="card"><div class="form">
+  <label class="f">월 통상임금<small>기본급에 매달 고정으로 받는 수당을 더한 세전 금액</small><div class="inp"><input id="w" inputmode="numeric" value="300"><span>만원</span></div><div class="won" id="w-won"></div></label>
+  <div class="f" style="display:grid;gap:6px;font-weight:700">회사 규모<small style="font-weight:400">우선지원대상기업인지 모르면 인사팀이나 고용센터에 물어보세요</small><div class="seg" id="size"><button type="button" data-v="sme" aria-pressed="true">우선지원대상기업(중소기업)</button><button type="button" data-v="big" aria-pressed="false">대기업</button></div></div>
+  <div class="f" style="display:grid;gap:6px;font-weight:700">출산 유형<div class="seg" id="kind"><button type="button" data-v="one" aria-pressed="true">한 명 90일</button><button type="button" data-v="pre" aria-pressed="false">미숙아 100일</button><button type="button" data-v="multi" aria-pressed="false">쌍둥이 이상 120일</button></div></div>
+</div>
+<div class="result" aria-live="polite"><div class="lbl" id="lbl">휴가 기간에 받을 총액</div><div class="big" id="out">-</div><div class="sub" id="outwon"></div></div>
+<div class="steps" id="steps"></div></div>
+<div class="note">
+<p id="low" style="display:none">입력한 금액이 2026년 최저임금 월 환산액(시급 1만320원 × 209시간, 약 215만7천원)보다 적습니다. 시간당 통상임금이 최저임금보다 낮으면 고용보험 급여는 최저임금으로 계산하므로 실제 금액이 더 많을 수 있습니다. 근무시간이 짧아 월급이 적은 경우는 시간당 금액으로 따집니다.</p>
+<p>고용보험 상한은 90일 660만원, 미숙아 100일 733만3,330원, 쌍둥이 이상 120일 880만원입니다(고용노동부고시 제2026-78호, 2026년 12월 31일까지). 처음 60일(쌍둥이 이상은 75일)은 유급이라 통상임금 전액으로 셈했습니다(근로기준법 제74조). 고용보험은 중소기업이면 휴가 전체 기간, 대기업이면 유급 기간이 지난 뒤의 30일(미숙아 40일, 쌍둥이 이상 45일)을 지급합니다(고용보험법 제76조).</p>
+<p>한 달은 30일로 계산했습니다. 최저임금에 따른 하한액, 휴가 중 통상임금 인상, 회사가 따로 얹어 주는 돈, 회사 지급분의 세금, 유산·사산휴가는 반영하지 않았습니다. 휴가가 끝나는 날까지 고용보험 가입 기간이 180일 이상이어야 고용보험 급여를 받습니다. 2027년 상한액은 새 고시로 확인해야 하고, 정확한 금액은 고용24나 고용센터(1350)에서 확인하세요.</p>
+</div>
+<a class="blog" href="https://blog.naver.com/sky_hama">자유영혼님의 블로그에서 설명 글 보기</a>
+</div>
+<script src="calc.js"></script>
+<script>
+// d: 휴가 일수, p: 유급 일수, cap: 전체 상한(만원), rest: 유급 기간 뒤 상한(만원)
+var K={one:{d:90,p:60,cap:660,rest:220},pre:{d:100,p:60,cap:733.333,rest:293.333},multi:{d:120,p:75,cap:880,rest:330}};
+var size,kind;
+function calc(){
+  if(!size||!kind)return;
+  var w=C.num('w'),k=K[kind()],sme=size()==='sme',r=k.d-k.p;
+  var paid=w*k.p/30,last=Math.min(w*r/30,k.rest),ins,co;
+  if(sme){ins=Math.min(w*k.d/30,k.cap);co=Math.max(0,paid-(k.cap-k.rest));}
+  else{ins=last;co=paid;}
+  var t=ins+co;
+  document.getElementById('lbl').textContent='휴가 '+k.d+'일 동안 받을 총액';
+  document.getElementById('out').textContent=t>0?'약 '+C.man(t):'0원';
+  document.getElementById('outwon').textContent=t>0?'고용보험 '+C.man(ins)+' + 회사 '+C.man(co):'';
+  document.getElementById('low').style.display=w>0&&w<215.688?'':'none';
+  C.steps(document.getElementById('steps'),[
+    ['처음 '+k.p+'일 (통상임금 전액)',C.man(paid)],
+    ['나머지 '+r+'일 (고용보험 상한까지)',C.man(last)],
+    ['고용보험에서 받는 돈',C.man(ins)],
+    [sme?'회사가 주는 차액':'회사가 주는 '+k.p+'일분',C.man(co)],
+    ['받을 총액',C.man(t),1]]);
+}
+size=C.seg('size',calc);kind=C.seg('kind',calc);
+C.bind(['w'],calc);
+function pick(g,v){document.querySelectorAll('#'+g+' button').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.v===v?'true':'false');});}
+function ex(s){pick('size',s);pick('kind','one');C.set('w','300');}
+document.getElementById('ex1').onclick=function(){ex('sme');};
+document.getElementById('ex2').onclick=function(){ex('big');};
+</script></body></html>
