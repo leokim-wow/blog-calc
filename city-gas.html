@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>도시가스 요금 계산기</title>
+<meta name="description" content="한 달 도시가스 사용량(㎥)으로 청구액을 바로 계산합니다. 서울 주택용 2026년 기준, 지역 단가를 바꿔 넣을 수 있습니다.">
+<link rel="stylesheet" href="calc.css"></head>
+<body><div class="wrap">
+<div class="top"><span>2026년 기준 · 대략 계산</span><a href="./">계산기 모음</a></div>
+<h1>도시가스 요금 계산기</h1>
+<p class="lead">한 달 사용량(㎥)을 넣으면 청구액을 계산합니다. 기본값은 서울 주택용 단가이고, 다른 지역은 고지서에 적힌 단가로 바꿔 넣으면 됩니다.</p>
+<div class="ex"><button type="button" id="ex1">예시: 한 달 100㎥</button><button type="button" id="ex2">예시: 한 달 150㎥</button></div>
+<div class="card"><div class="form">
+  <label class="f">한 달 사용량<small>고지서의 사용량(㎥) 칸</small><div class="inp"><input id="q" inputmode="decimal" value="100"><span>㎥</span></div></label>
+  <div class="row2">
+    <label class="f">평균열량<small>고지서에 적힌 그달 값</small><div class="inp"><input id="h" inputmode="decimal" value="42.692"><span>MJ/㎥</span></div></label>
+    <label class="f">단가<small>서울 주택용 22.5268</small><div class="inp"><input id="p" inputmode="decimal" value="22.5268"><span>원/MJ</span></div></label>
+  </div>
+  <label class="f">기본요금<small>서울 월 1,250원</small><div class="inp"><input id="b" inputmode="numeric" value="1250"><span>원</span></div></label>
+</div>
+<div class="result" aria-live="polite"><div class="lbl">한 달 청구액(부가세 포함)</div><div class="big" id="out">-</div><div class="sub" id="outwon"></div></div>
+<div class="steps" id="steps"></div></div>
+<div class="note">
+<p>계산식은 사용열량 = 사용량 × 평균열량, 사용요금 = 사용열량 × 단가, 청구액 = (사용요금 + 기본요금) × 1.1이고 10원 미만은 버립니다.</p>
+<p>서울 주택용 단가 22.5268원/MJ는 한국가스공사 도매요금 20.8495원에 서울시가 정한 소매 몫을 더한 값입니다. 취사용과 난방용이 같습니다. 기본요금 1,250원은 2026년 8월 조정 때 그대로 유지됐습니다.</p>
+<p>계량기 보정계수, 계량기 교체비, 감면은 넣지 않았습니다. 그래서 고지서와 몇백 원 차이가 날 수 있습니다. 정확한 금액은 고지서나 지역 도시가스 회사 요금표에서 확인하세요.</p>
+</div>
+<a class="blog" href="https://blog.naver.com/sky_hama">자유영혼님의 블로그에서 설명 글 보기</a>
+</div>
+<script src="calc.js"></script>
+<script>
+function w(v){return Math.round(v).toLocaleString('ko-KR')+'원';}
+function calc(){
+  var q=C.num('q'),h=C.num('h'),p=C.num('p'),b=C.num('b');
+  var mj=q*h, use=mj*p, tot=Math.floor((use+b)*1.1/10)*10, save=h*p*1.1;
+  document.getElementById('out').textContent=tot.toLocaleString('ko-KR')+'원';
+  document.getElementById('outwon').textContent=save>0?'1㎥ 덜 쓰면 약 '+(Math.round(save/10)*10).toLocaleString('ko-KR')+'원 줄어듭니다':'';
+  C.steps(document.getElementById('steps'),[
+    ['사용열량 ('+q.toLocaleString('ko-KR')+'㎥ × '+h+')',(Math.round(mj*10)/10).toLocaleString('ko-KR')+'MJ'],
+    ['사용요금 (× '+p+'원)',w(use)],
+    ['기본요금',w(b)],
+    ['부가세 10%',w((use+b)*0.1)],
+    ['청구액 (10원 미만 버림)',tot.toLocaleString('ko-KR')+'원',1]]);
+}
+['q','h','p','b'].forEach(function(id){
+  var el=document.getElementById(id);
+  el.addEventListener('input',function(){el.value=el.value.replace(/[^\d.]/g,'');calc();});
+});
+function setv(q){document.getElementById('q').value=q;document.getElementById('h').value='42.692';document.getElementById('p').value='22.5268';document.getElementById('b').value='1250';calc();}
+document.getElementById('ex1').onclick=function(){setv('100');};
+document.getElementById('ex2').onclick=function(){setv('150');};
+calc();
+</script></body></html>
