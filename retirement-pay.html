@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>퇴직금 계산기 (퇴직소득세 포함)</title>
+<meta name="description" content="입사일, 마지막 근무일, 퇴직 전 3개월 임금으로 법정 퇴직금과 퇴직소득세를 대략 계산합니다. 2026년 기준.">
+<link rel="stylesheet" href="calc.css"></head>
+<body><div class="wrap">
+<div class="top"><span>2026년 기준 · 대략 계산</span><a href="./">계산기 모음</a></div>
+<h1>퇴직금 계산기</h1>
+<p class="lead">퇴직 전 3개월 임금으로 1일 평균임금을 구하고, 재직일수를 곱해 법정 퇴직금을 셉니다. 퇴직소득세와 지방소득세도 함께 대략 계산합니다.</p>
+<div class="ex"><button type="button" id="ex1">예시: 월급 300만 원, 5년</button><button type="button" id="ex2">예시: 같은 조건 + 상여금 연 600만 원</button></div>
+<div class="card"><div class="form">
+  <div class="row2">
+    <label class="f">입사일<div class="inp"><input id="d1" type="date" value="2021-12-22"></div></label>
+    <label class="f">마지막 근무일<small>퇴사일 전날까지 일한 날</small><div class="inp"><input id="d2" type="date" value="2026-12-21"></div></label>
+  </div>
+  <label class="f">퇴직 전 3개월 임금 총액<small>세금 떼기 전 금액, 기본급과 매달 받는 수당 포함</small><div class="inp"><input id="w3" inputmode="numeric" value="900"><span>만원</span></div><div class="won" id="w3-won"></div></label>
+  <label class="f">3개월 일수<small>달력 기준, 보통 89~92일</small><div class="inp"><input id="dd" inputmode="numeric" data-unit="year" value="92"><span>일</span></div></label>
+  <div class="row2">
+    <label class="f">지난 1년 상여금<div class="inp"><input id="bo" inputmode="numeric" value="0"><span>만원</span></div><div class="won" id="bo-won"></div></label>
+    <label class="f">지난 1년 연차수당<div class="inp"><input id="an" inputmode="numeric" value="0"><span>만원</span></div><div class="won" id="an-won"></div></label>
+  </div>
+</div>
+<div class="result" aria-live="polite"><div class="lbl">법정 퇴직금 (세전)</div><div class="big" id="out">-</div><div class="sub" id="outwon"></div></div>
+<div class="steps" id="steps"></div></div>
+<div class="note">
+<p>퇴직금은 1일 평균임금 × 30일 × 재직일수 ÷ 365로 셉니다. 1일 평균임금은 (3개월 임금 + 상여금의 3/12 + 연차수당의 3/12) ÷ 3개월 일수입니다. 계속 근로 1년 이상, 4주 평균 주 15시간 이상이어야 받을 수 있습니다.</p>
+<p>퇴직소득세는 국세청 안내의 2026년 기준을 따랐습니다. 근속연수공제(5년 이하 연 100만 원, 10년 이하 500만 원 + 초과 연 200만 원, 20년 이하 1,500만 원 + 초과 연 250만 원, 20년 초과 4,000만 원 + 초과 연 300만 원)를 빼고 12를 곱해 근속연수로 나눈 환산급여에서 환산급여공제를 뺀 뒤 기본세율을 매기고, 다시 근속연수 ÷ 12를 곱합니다. 1년이 안 되는 근속 기간은 1년으로 칩니다. 지방소득세는 퇴직소득세의 10%입니다.</p>
+<p>1일 통상임금이 평균임금보다 많은 경우, 중간정산, 임원 퇴직금 한도, DC형 퇴직연금, IRP 연금 수령 감면은 반영하지 않았습니다. 정확한 금액은 회사의 원천징수 영수증이나 홈택스, 고용노동부 퇴직금 계산기로 확인하세요.</p>
+</div>
+<a class="blog" href="https://blog.naver.com/sky_hama">자유영혼님의 블로그에서 설명 글 보기</a>
+</div>
+<script src="calc.js"></script>
+<script>
+// 기본세율 [상한(만원), 세율, 누진공제(만원)]
+var T=[[1400,.06,0],[5000,.15,126],[8800,.24,576],[15000,.35,1544],[30000,.38,1994],[50000,.40,2594],[100000,.42,3594],[1e12,.45,6594]];
+function dt(id){var v=document.getElementById(id).value;if(!v)return null;var p=v.split('-');return new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));}
+function addY(d,y){var r=new Date(d.getTime());r.setUTCFullYear(r.getUTCFullYear()+y);return r;}
+function wonStr(manv){return Math.round(manv*10000).toLocaleString('ko-KR')+'원';}
+function lenDeduct(n){if(n<=5)return 100*n;if(n<=10)return 500+200*(n-5);if(n<=20)return 1500+250*(n-10);return 4000+300*(n-20);}
+function convDeduct(x){if(x<=800)return x;if(x<=7000)return 800+(x-800)*.6;if(x<=10000)return 4520+(x-7000)*.55;if(x<=30000)return 6170+(x-10000)*.45;return 15170+(x-30000)*.35;}
+function calc(){
+  var a=dt('d1'),b=dt('d2'),w3=C.num('w3'),dd=C.num('dd'),bo=C.num('bo'),an=C.num('an');
+  var out=document.getElementById('out'),ow=document.getElementById('outwon'),st=document.getElementById('steps');
+  if(!a||!b||b<a||dd<=0){out.textContent='-';ow.textContent='날짜와 3개월 일수를 확인하세요';st.innerHTML='';return;}
+  var days=Math.round((b-a)/864e5)+1;
+  var end=new Date(b.getTime()+864e5), y=0; while(addY(a,y+1)<=end)y++;
+  var n=addY(a,y)<end?y+1:y; if(n<1)n=1;
+  var avg=(w3+bo*3/12+an*3/12)/dd;               // 만원/일
+  var pay=avg*30*days/365;
+  if(days<365){out.textContent='대상 아님';ow.textContent='계속 근로 1년 이상부터 퇴직금이 생깁니다';
+    C.steps(st,[['재직일수',days.toLocaleString('ko-KR')+'일']]);return;}
+  var ld=Math.min(lenDeduct(n),pay), conv=(pay-ld)*12/n, cd=Math.min(convDeduct(conv),conv), base=Math.max(0,conv-cd);
+  var tax=Math.max(0,C.bracket(base,T))*n/12, local=tax*.1, net=pay-tax-local;
+  out.textContent='약 '+C.man(pay);
+  ow.textContent=wonStr(pay)+' · 세금 떼고 약 '+C.man(net);
+  C.steps(st,[
+    ['재직일수 / 근속연수',days.toLocaleString('ko-KR')+'일 / '+n+'년'],
+    ['1일 평균임금',Math.floor(avg*10000).toLocaleString('ko-KR')+'원'],
+    ['퇴직금 (평균임금 × 30 × 재직일수 ÷ 365)',wonStr(pay),1],
+    ['근속연수공제',wonStr(ld)],
+    ['환산급여 (공제 후 × 12 ÷ 근속연수)',wonStr(conv)],
+    ['환산급여공제',wonStr(cd)],
+    ['과세표준',wonStr(base)],
+    ['퇴직소득세',wonStr(tax)],
+    ['지방소득세 (10%)',wonStr(local)],
+    ['세금 합계',wonStr(tax+local),1],
+    ['세후 받는 돈 (일시금)',wonStr(net),1]
+  ]);
+}
+['d1','d2'].forEach(function(id){document.getElementById(id).addEventListener('change',calc);document.getElementById(id).addEventListener('input',calc);});
+C.bind(['w3','dd','bo','an'],calc);
+function ex(bonus){document.getElementById('d1').value='2021-12-22';document.getElementById('d2').value='2026-12-21';C.set('w3','900');C.set('dd','92');C.set('bo',bonus);C.set('an','0');calc();}
+document.getElementById('ex1').onclick=function(){ex('0');};
+document.getElementById('ex2').onclick=function(){ex('600');};
+calc();
+</script></body></html>
