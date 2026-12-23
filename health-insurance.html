@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>건강보험료 계산기 2027 (직장가입자·지역가입자)</title>
+<meta name="description" content="월급이나 소득월액, 재산 점수를 넣으면 2027년 건강보험료와 장기요양보험료를 바로 계산합니다. 건강보험료율 7.19%, 장기요양 13.90% 기준.">
+<link rel="stylesheet" href="calc.css"></head>
+<body><div class="wrap">
+<div class="top"><span>2027년 기준 · 대략 계산</span><a href="./">계산기 모음</a></div>
+<h1>건강보험료 계산기 2027</h1>
+<p class="lead">직장인은 월급(비과세 수당 제외)을, 지역가입자는 소득월액과 재산 점수를 넣으면 한 달 건강보험료와 장기요양보험료가 나옵니다.</p>
+<div class="ex"><button type="button" id="ex1">예시: 월급 300만원</button><button type="button" id="ex2">예시: 월급 400만원</button><button type="button" id="ex3">예시: 월급 500만원</button><button type="button" id="ex4">예시: 지역 200만원·300점</button></div>
+<div class="card"><div class="form">
+  <div class="f" style="display:grid;gap:6px;font-weight:700">가입 유형<div class="seg" id="type"><button type="button" data-v="job" aria-pressed="true">직장가입자</button><button type="button" data-v="local" aria-pressed="false">지역가입자</button></div></div>
+  <div id="jobbox">
+    <label class="f">월 보수<small>비과세 수당(식대 등)을 뺀 월급</small><div class="inp"><input id="a" inputmode="numeric" value="300"><span>만원</span></div><div class="won" id="a-won"></div></label>
+  </div>
+  <div id="localbox" style="display:none">
+    <div class="row2">
+      <label class="f">소득월액<small>연 소득 ÷ 12</small><div class="inp"><input id="i" inputmode="numeric" value="200"><span>만원</span></div><div class="won" id="i-won"></div></label>
+      <label class="f">재산 점수<small>공단 점수표 기준</small><div class="inp"><input id="p" inputmode="numeric" data-unit="year" value="300"><span>점</span></div></label>
+    </div>
+  </div>
+</div>
+<div class="result" aria-live="polite"><div class="lbl" id="lbl">한 달 본인 부담</div><div class="big" id="out">-</div><div class="sub" id="outwon"></div></div>
+<div class="steps" id="steps"></div></div>
+<div class="note">
+<p>2027년 건강보험료율은 7.19%로 2026년과 같습니다. 직장가입자는 회사와 절반씩 내서 본인 몫은 보수월액의 3.595%입니다. 지역가입자는 소득월액 × 7.19%에 재산 점수 × 211.5원을 더합니다.</p>
+<p>장기요양보험료는 건강보험료에 13.90%를 곱했습니다(소득 대비 0.9994%). 2026년 비교는 소득 대비 0.9448%로 계산했습니다.</p>
+<p>직장가입자 보험료 상한·하한, 월급 외 소득이 연 2,000만원을 넘을 때 붙는 소득월액보험료, 재산 과세표준을 점수로 바꾸는 과정은 넣지 않았습니다. 원 단위로 계산해 실제 고지액과 몇 원 다를 수 있습니다. 정확한 금액은 국민건강보험공단 보험료 모의계산이나 고객센터(1577-1000)에 확인하세요.</p>
+</div>
+<a class="blog" href="https://blog.naver.com/sky_hama">자유영혼님의 블로그에서 설명 글 보기</a>
+</div>
+<script src="calc.js"></script>
+<script>
+var type;
+var R=7.19, LTC=0.1390, LTC26=0.9448/7.19, PT=211.5;
+function fmt(v){return Math.round(v).toLocaleString('ko-KR')+'원';}
+function calc(){
+  var t=type?type():'job';
+  document.getElementById('jobbox').style.display=t==='job'?'':'none';
+  document.getElementById('localbox').style.display=t==='local'?'':'none';
+  var rows=[],hi,ltc,ltc26,tot;
+  if(t==='job'){
+    var a=C.num('a')*10000;
+    hi=Math.round(a*R/2/100); ltc=Math.round(hi*LTC); ltc26=Math.round(hi*LTC26); tot=hi+ltc;
+    rows.push(['월 보수',fmt(a)]);
+    rows.push(['건강보험료 (× 3.595%)',fmt(hi)]);
+    rows.push(['장기요양보험료 (건보료 × 13.90%)',fmt(ltc)]);
+    rows.push(['한 달 본인 부담',fmt(tot),1]);
+    rows.push(['2026년 장기요양 (0.9448% 기준)',fmt(ltc26)]);
+    rows.push(['2026년보다 더 내는 돈',fmt(ltc-ltc26)]);
+    rows.push(['회사 몫까지 합친 금액',fmt(tot*2)]);
+    document.getElementById('lbl').textContent='한 달 본인 부담';
+    document.getElementById('outwon').textContent=a>0?'2026년보다 한 달 '+fmt(ltc-ltc26)+' 더 나갑니다':'';
+  }else{
+    var inc=C.num('i')*10000, p=C.num('p');
+    var ih=Math.round(inc*R/100), ph=Math.round(p*PT);
+    hi=ih+ph; ltc=Math.round(hi*LTC); ltc26=Math.round(hi*LTC26); tot=hi+ltc;
+    rows.push(['소득보험료 (소득월액 × 7.19%)',fmt(ih)]);
+    rows.push(['재산보험료 ('+p.toLocaleString('ko-KR')+'점 × 211.5원)',fmt(ph)]);
+    rows.push(['건강보험료 합계',fmt(hi)]);
+    rows.push(['장기요양보험료 (× 13.90%)',fmt(ltc)]);
+    rows.push(['세대 한 달 보험료',fmt(tot),1]);
+    rows.push(['2026년보다 더 내는 돈',fmt(ltc-ltc26)]);
+    document.getElementById('lbl').textContent='세대 한 달 보험료';
+    document.getElementById('outwon').textContent=hi>0?'건강보험료 '+fmt(hi)+' + 장기요양 '+fmt(ltc):'';
+  }
+  document.getElementById('out').textContent=fmt(tot);
+  C.steps(document.getElementById('steps'),rows);
+}
+type=C.seg('type',calc);
+C.bind(['a','i','p'],calc);
+function pick(v){document.querySelectorAll('#type button').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.v===v?'true':'false');});}
+function job(a){pick('job');C.set('a',a);calc();}
+document.getElementById('ex1').onclick=function(){job('300');};
+document.getElementById('ex2').onclick=function(){job('400');};
+document.getElementById('ex3').onclick=function(){job('500');};
+document.getElementById('ex4').onclick=function(){pick('local');C.set('i','200');C.set('p','300');calc();};
+</script></body></html>
