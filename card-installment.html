@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>카드 할부 수수료 계산기</title>
+<meta name="description" content="할부 원금, 개월 수, 연 수수료율로 카드 할부 수수료를 회차별로 계산합니다. 부분무이자도 됩니다. 2026년 기준.">
+<link rel="stylesheet" href="calc.css"></head>
+<body><div class="wrap">
+<div class="top"><span>2026년 기준 · 대략 계산</span><a href="./">계산기 모음</a></div>
+<h1>카드 할부 수수료 계산기</h1>
+<p class="lead">할부 원금과 개월 수, 카드 앱에서 확인한 연 수수료율을 넣으면 회차별 수수료와 총액이 나옵니다. 부분무이자라면 내가 부담하는 회차 수를 넣으세요.</p>
+<div class="ex"><button type="button" id="ex1">예시: 100만 원 12개월 연 15%</button><button type="button" id="ex2">예시: 12개월 1~5회차 부분무이자</button><button type="button" id="ex3">예시: 100만 원 6개월 연 15%</button></div>
+<div class="card"><div class="form">
+  <label class="f">할부 원금<div class="inp"><input id="a" inputmode="numeric" value="100"><span>만원</span></div><div class="won" id="a-won"></div></label>
+  <div class="row2">
+    <label class="f">할부 개월 수<div class="inp"><input id="n" inputmode="numeric" data-unit="year" value="12"><span>개월</span></div></label>
+    <label class="f">연 수수료율<small>카드 앱 할부 수수료율 조회</small><div class="inp"><input id="r" inputmode="decimal" value="15"><span>%</span></div></label>
+  </div>
+  <label class="f">내가 내는 회차 수<small>부분무이자일 때 앞에서부터 몇 회차까지 내는지. 일반 유이자 할부는 0으로 두세요.</small><div class="inp"><input id="m" inputmode="numeric" data-unit="year" value="0"><span>회차</span></div></label>
+</div>
+<div class="result" aria-live="polite"><div class="lbl">내가 내는 할부 수수료</div><div class="big" id="out">-</div><div class="sub" id="outwon"></div></div>
+<div class="steps" id="steps"></div></div>
+<div class="note">
+<p>공식: 매달 원금은 원금을 개월 수로 똑같이 나눈 금액이고, 그달 수수료는 남은 할부 잔액 × 연 수수료율 ÷ 12입니다. 부분무이자는 내가 내는 앞 회차의 수수료만 더합니다. 어림셈은 원금 × 연 수수료율 × (개월 수 + 1) ÷ 24입니다.</p>
+<p>카드사는 이용 일수를 날짜 단위로 계산하고 원 단위 끝수를 첫 달에 몰기도 해서 실제 청구액과 몇백 원 차이가 날 수 있습니다. 선결제, 무이자 행사, 리볼빙은 반영하지 않았습니다. 정확한 금액은 카드 앱의 할부 예상 조회나 카드사에 확인하세요.</p>
+</div>
+<a class="blog" href="https://blog.naver.com/sky_hama">자유영혼님의 블로그에서 설명 글 보기</a>
+</div>
+<script src="calc.js"></script>
+<script>
+function wonR(x){return Math.round(x).toLocaleString('ko-KR')+'원';}
+function calc(){
+  var P=C.num('a')*10000,n=Math.floor(C.num('n')),r=C.num('r')/100,m=Math.floor(C.num('m'));
+  var out=document.getElementById('out'),sub=document.getElementById('outwon'),st=document.getElementById('steps');
+  if(P<=0||n<1){out.textContent='-';sub.textContent='원금과 개월 수를 넣어 주세요';C.steps(st,[]);return;}
+  var part=m>0&&m<n, pay=part?m:n, per=P/n, all=0, mine=0, f1=P*r/12, fl=per*r/12;
+  for(var k=1;k<=n;k++){var f=(P-(k-1)*per)*r/12; all+=f; if(k<=pay) mine+=f;}
+  var approx=P*r*(n+1)/24;
+  out.textContent=wonR(mine);
+  sub.textContent=part?('전체 유이자 '+wonR(all)+'의 약 '+Math.round(mine/all*100)+'%'):('총 납부액 '+wonR(P+mine)+' · 월 평균 '+wonR((P+mine)/n));
+  var rows=[['매달 원금','약 '+wonR(per)],['1회차 수수료',wonR(f1)]];
+  if(n>=2) rows.push([n+'회차(마지막) 수수료','약 '+wonR(fl)]);
+  rows.push(['전체 유이자 수수료 (1~'+n+'회차)',wonR(all)]);
+  rows.push(['어림셈 원금×율×('+n+'+1)÷24',wonR(approx)]);
+  if(part) rows.push(['부분무이자 1~'+m+'회차만 부담',wonR(mine)]);
+  rows.push(['내가 내는 수수료',wonR(mine),1]);
+  C.steps(st,rows);
+}
+C.bind(['a','n','m'],calc);
+var rEl=document.getElementById('r');
+rEl.addEventListener('input',function(){var v=rEl.value.replace(/[^\d.]/g,'');var p=v.split('.');if(p.length>2)v=p[0]+'.'+p.slice(1).join('');rEl.value=v;calc();});
+calc();
+function ex(a,n,r,m){C.set('a',a);C.set('n',n);rEl.value=r;C.set('m',m);calc();}
+document.getElementById('ex1').onclick=function(){ex('100','12','15','0');};
+document.getElementById('ex2').onclick=function(){ex('100','12','15','5');};
+document.getElementById('ex3').onclick=function(){ex('100','6','15','0');};
+</script></body></html>
