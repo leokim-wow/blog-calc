@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>주택 재산세 계산기 (1세대 1주택 특례 포함)</title>
+<meta name="description" content="공시가격만 넣으면 주택 재산세 본세, 도시지역분, 지방교육세 합계를 계산합니다. 2026년 기준 1세대 1주택 특례 반영.">
+<link rel="stylesheet" href="calc.css"></head>
+<body><div class="wrap">
+<div class="top"><span>2026년 기준 · 대략 계산</span><a href="./">계산기 모음</a></div>
+<h1>주택 재산세 계산기</h1>
+<p class="lead">공시가격을 넣으면 과세표준을 구하고 재산세 본세, 도시지역분, 지방교육세를 더한 1년치 금액을 보여 줍니다. 1세대 1주택이면 비율과 세율 특례가 적용됩니다.</p>
+<div class="ex"><button type="button" id="ex1">예시: 공시가 5억, 1주택</button><button type="button" id="ex2">예시: 공시가 5억, 1주택 아님</button></div>
+<div class="card"><div class="form">
+  <label class="f">주택 공시가격<small>아파트는 공동주택공시가격, 단독주택은 개별주택가격(부동산 공시가격 알리미)</small><div class="inp"><input id="a" inputmode="numeric" value="50,000"><span>만원</span></div><div class="won" id="a-won"></div></label>
+  <label class="chk"><input type="checkbox" id="one" checked><span>1세대 1주택 (6월 1일 기준)</span></label>
+  <label class="chk"><input type="checkbox" id="city" checked><span>도시지역분 부과 지역</span></label>
+</div>
+<div class="result" aria-live="polite"><div class="lbl">1년 재산세 합계</div><div class="big" id="out">-</div><div class="sub" id="outwon"></div></div>
+<div class="steps" id="steps"></div></div>
+<div class="note">
+<p>과세표준은 공시가격에 공정시장가액비율을 곱합니다. 1세대 1주택은 공시가 3억 이하 43%, 6억 이하 44%, 6억 초과 45%이고 그 밖의 주택은 60%입니다(2026년 납세분 기준).</p>
+<p>표준세율은 과세표준 6천만원 이하 0.1%, 1억 5천만원 이하 6만원+초과분 0.15%, 3억원 이하 19만 5천원+초과분 0.25%, 3억원 초과 57만원+초과분 0.4%입니다. 공시가 9억 이하 1세대 1주택은 특례세율 0.05%, 3만원+0.1%, 12만원+0.2%, 42만원+0.35%를 씁니다.</p>
+<p>도시지역분은 과세표준의 0.14%, 지방교육세는 재산세 본세의 20%로 계산했습니다.</p>
+<p>세부담 상한, 지역자원시설세, 감면, 공동명의 지분 나누기는 반영하지 않았습니다. 2027년분 비율과 특례세율은 아직 정해지지 않았습니다. 정확한 금액은 위택스나 관할 시·군·구청에 확인하세요.</p>
+</div>
+<a class="blog" href="https://blog.naver.com/sky_hama">자유영혼님의 블로그에서 설명 글 보기</a>
+</div>
+<script src="calc.js"></script>
+<script>
+// [상한(만원), 세율, 누진공제(만원)]
+var STD=[[6000,0.001,0],[15000,0.0015,3],[30000,0.0025,18],[1e12,0.004,63]];
+var SPC=[[6000,0.0005,0],[15000,0.001,3],[30000,0.002,18],[1e12,0.0035,63]];
+function calc(){
+  var a=C.num('a'),one=document.getElementById('one').checked,city=document.getElementById('city').checked;
+  var ratio=one?(a<=30000?0.43:a<=60000?0.44:0.45):0.6;
+  var base=a*ratio, special=one&&a<=90000;
+  var tax=C.bracket(base,special?SPC:STD);
+  var cityTax=city?base*0.0014:0, edu=tax*0.2, tot=tax+cityTax+edu;
+  document.getElementById('out').textContent=tot>0?'약 '+C.man(tot):'0원';
+  document.getElementById('outwon').textContent=tot>0?C.won(tot)+' (보통 7월·9월 절반씩 고지)':'';
+  C.steps(document.getElementById('steps'),[
+    ['공정시장가액비율',Math.round(ratio*100)+'%'],
+    ['과세표준',C.man(base)],
+    ['적용 세율',special?'1주택 특례세율':'표준세율'],
+    ['재산세 본세',C.won(tax)],
+    ['도시지역분 (과표×0.14%)',C.won(cityTax)],
+    ['지방교육세 (본세×20%)',C.won(edu)],
+    ['합계',C.won(tot),1]]);
+}
+document.getElementById('one').addEventListener('change',calc);
+document.getElementById('city').addEventListener('change',calc);
+C.bind(['a'],calc);
+document.getElementById('ex1').onclick=function(){C.set('a','50000');document.getElementById('one').checked=true;document.getElementById('city').checked=true;calc();};
+document.getElementById('ex2').onclick=function(){C.set('a','50000');document.getElementById('one').checked=false;document.getElementById('city').checked=true;calc();};
+</script></body></html>
