@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>연차 개수 계산기 (입사일 기준·회계연도 기준)</title>
+<meta name="description" content="입사일과 기준일을 넣으면 근속연수에 따른 연차 개수와 남은 연차를 계산합니다. 회계연도 기준 회사의 첫 1월 비례 연차도 함께 봅니다.">
+<link rel="stylesheet" href="calc.css"></head>
+<body><div class="wrap">
+<div class="top"><span>근로기준법 제60조 · 대략 계산</span><a href="./">계산기 모음</a></div>
+<h1>연차 개수 계산기</h1>
+<p class="lead">입사일과 확인하려는 날짜를 넣으면 그날 기준으로 생긴 연차와 남은 연차가 나옵니다. 1월 1일에 연차를 한꺼번에 주는 회사라면 회계연도 기준을 고르세요.</p>
+<div class="ex"><button type="button" id="ex1">예시: 근속 10년</button><button type="button" id="ex2">예시: 근속 21년</button><button type="button" id="ex3">예시: 7월 1일 입사, 이듬해 1월</button><button type="button" id="ex4">예시: 입사 1주년 되는 날</button></div>
+<div class="card"><div class="form">
+  <div class="row2">
+    <label class="f">입사일<div class="inp"><input id="d1" type="date" value="2016-12-28"></div></label>
+    <label class="f">기준일<small>연차를 확인하려는 날</small><div class="inp"><input id="d2" type="date" value="2026-12-28"></div></label>
+  </div>
+  <div class="f" style="display:grid;gap:6px;font-weight:700">회사의 연차 기준<div class="seg" id="mode"><button type="button" data-v="h" aria-pressed="true">입사일 기준</button><button type="button" data-v="f" aria-pressed="false">회계연도 기준 (1월 1일)</button></div></div>
+  <label class="f">사용한 연차<small>이번에 생긴 연차에서 쓴 날, 반차는 올림해서 넣기</small><div class="inp"><input id="u" inputmode="numeric" data-unit="year" value="0"><span>일</span></div></label>
+</div>
+<div class="result" aria-live="polite"><div class="lbl" id="lbl">생긴 연차</div><div class="big" id="out">-</div><div class="sub" id="outwon"></div></div>
+<div class="steps" id="steps"></div></div>
+<div class="note">
+<p>1년 이상 일하고 출근율이 80% 이상이면 15일입니다. 3년 이상 일하면 최초 1년을 넘는 근속 2년마다 1일이 붙어 15 + (근속연수 − 1) ÷ 2(소수점 버림)가 되고, 25일이 상한입니다. 입사 1년 미만에는 한 달을 개근할 때마다 1일, 최대 11일이 생깁니다.</p>
+<p>회계연도 기준은 고용노동부 상담 안내의 계산을 따랐습니다. 입사 이듬해 1월 1일에 15일 × 입사한 해의 재직일수 ÷ 365를 주고, 1년 미만 기간에 매달 생기는 연차는 따로 붙습니다. 소수점을 올릴지 버릴지는 회사 취업규칙을 따릅니다. 3년 차부터 붙는 가산 연차는 1월 1일까지 꽉 채운 해 수로 셌는데, 회사에 따라 더 일찍 주기도 합니다.</p>
+<p>퇴사할 때 회계연도 기준으로 받은 일수가 입사일 기준보다 적으면 회사가 그 차이를 정산해야 합니다. 출근율 80% 미만인 해, 결근한 달, 5인 미만 사업장, 주 15시간 미만 근로자, 단시간 근로자의 시간 단위 계산, 회사가 더 주는 약정 휴가는 반영하지 않았습니다. 정확한 일수는 회사 인사 담당자나 고용노동부 상담센터(1350)에 확인하세요.</p>
+</div>
+<a class="blog" href="https://blog.naver.com/sky_hama">자유영혼님의 블로그에서 설명 글 보기</a>
+</div>
+<script src="calc.js"></script>
+<script>
+var mode;
+function dt(id){var v=document.getElementById(id).value;if(!v)return null;var p=v.split('-');return new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));}
+function addM(d,m){var y=d.getUTCFullYear(),mo=d.getUTCMonth()+m,day=d.getUTCDate();var last=new Date(Date.UTC(y,mo+1,0)).getUTCDate();return new Date(Date.UTC(y,mo,Math.min(day,last)));}
+function days(v){return (Math.round(v*10)/10).toLocaleString('ko-KR')+'일';}
+function byYears(y){return Math.min(25,15+Math.floor((y-1)/2));}
+function calc(){
+  var a=dt('d1'),b=dt('d2'),u=C.num('u'),f=mode&&mode()==='f';
+  var out=document.getElementById('out'),ow=document.getElementById('outwon'),st=document.getElementById('steps'),lbl=document.getElementById('lbl');
+  if(!a||!b||b<a){out.textContent='-';ow.textContent='입사일과 기준일을 확인하세요';st.innerHTML='';return;}
+  var y=0;while(addM(a,12*(y+1))<=b)y++;
+  var m=0;while(m<11&&addM(a,m+1)<=b)m++;
+  var total,extra=0,rows=[['근속 기간','만 '+y+'년'+(y<1?' ('+m+'개월 개근 기준)':'')]];
+  if(!f){
+    lbl.textContent='입사일 기준으로 생긴 연차';
+    if(y<1){total=m;rows.push(['1년 미만, 한 달 개근마다 1일 (최대 11일)',days(m)]);}
+    else{total=byYears(y);
+      rows.push(['기본 연차',days(15)]);
+      rows.push(['가산 연차 ((근속연수 − 1) ÷ 2, 버림)',days(total-15)]);
+      if(y===1)rows.push(['입사 뒤 지금까지 생긴 연차 합계 (첫해 11일 + 15일)',days(26)]);}
+  }else{
+    var hy=a.getUTCFullYear(),ry=b.getUTCFullYear(),k=ry-hy;
+    lbl.textContent=ry+'년 1월 1일 기준으로 생긴 연차';
+    if(k===0){total=m;rows.push(['입사한 해, 한 달 개근마다 1일 (최대 11일)',days(m)]);}
+    else if(k===1){
+      var worked=Math.round((Date.UTC(hy,11,31)-a)/864e5)+1, pro=Math.min(15,15*worked/365);
+      var mon=y>=1?0:m;
+      rows.push(['입사한 해 재직일수',worked.toLocaleString('ko-KR')+'일']);
+      rows.push(['비례 연차 (15일 × 재직일수 ÷ 365)','약 '+days(pro)]);
+      rows.push(['1년 미만 월 단위 연차 (별도)',y>=1?'1주년이 지나 사용 기간 끝남':days(mon)]);
+      total=pro;extra=mon;
+    }else{
+      total=byYears(k-1);
+      rows.push(['1월 1일까지 꽉 채운 해',(k-1)+'년']);
+      rows.push(['기본 연차',days(15)]);
+      rows.push(['가산 연차',days(total-15)]);
+    }
+  }
+  var left=Math.max(0,total-u);
+  rows.push(['생긴 연차',(total%1?'약 ':'')+days(total),1]);
+  rows.push(['사용한 연차',days(u)]);
+  rows.push(['남은 연차',(left%1?'약 ':'')+days(left),1]);
+  out.textContent=(total%1?'약 ':'')+days(total);
+  ow.textContent=u>0?'쓴 날을 빼면 '+(left%1?'약 ':'')+days(left)+' 남음':(extra>0?'1년 미만 월 단위 연차 '+days(extra)+'은 따로 붙습니다':(y<1&&!f?'입사 1주년에 15일이 새로 생깁니다':''));
+  C.steps(st,rows);
+}
+['d1','d2'].forEach(function(id){document.getElementById(id).addEventListener('change',calc);document.getElementById(id).addEventListener('input',calc);});
+mode=C.seg('mode',calc);
+C.bind(['u'],calc);
+function ex(d1,d2,v){document.getElementById('d1').value=d1;document.getElementById('d2').value=d2;
+  document.querySelectorAll('#mode button').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.v===v?'true':'false');});C.set('u','0');calc();}
+document.getElementById('ex1').onclick=function(){ex('2016-12-28','2026-12-28','h');};
+document.getElementById('ex2').onclick=function(){ex('2005-12-28','2026-12-28','h');};
+document.getElementById('ex3').onclick=function(){ex('2026-07-01','2027-01-01','f');};
+document.getElementById('ex4').onclick=function(){ex('2026-01-01','2027-01-01','h');};
+calc();
+</script></body></html>
