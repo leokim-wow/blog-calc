@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>야간수당 계산기 2027 (연장·휴일수당 포함)</title>
+<meta name="description" content="시급이나 월 기본급, 일한 시간을 넣으면 야간·연장·휴일 가산수당을 바로 계산합니다. 2027년 최저시급 10,700원 기준.">
+<link rel="stylesheet" href="calc.css"></head>
+<body><div class="wrap">
+<div class="top"><span>2027년 기준 · 대략 계산</span><a href="./">계산기 모음</a></div>
+<h1>야간수당 계산기 2027</h1>
+<p class="lead">시급이나 월 기본급에 일한 시간을 넣으면 야간·연장·휴일 가산분과 받을 금액이 나옵니다.</p>
+<div class="ex"><button type="button" id="ex1">예시: 야간 1시간</button><button type="button" id="ex2">예시: 야간 7시간</button><button type="button" id="ex3">예시: 저녁 6시~밤 12시 연장</button><button type="button" id="ex4">예시: 월 300만 원</button></div>
+<div class="card"><div class="form">
+  <div class="f" style="display:grid;gap:6px;font-weight:700">급여 방식<div class="seg" id="kind"><button type="button" data-v="hour" aria-pressed="true">시급</button><button type="button" data-v="month" aria-pressed="false">월급</button></div></div>
+  <label class="f" id="box-w">시급<small>2027년 최저시급 10,700원</small><div class="inp"><input id="w" inputmode="numeric" data-unit="year" value="10,700"><span>원</span></div></label>
+  <label class="f" id="box-m" style="display:none">월 기본급<small>매달 고정으로 받는 수당 포함, 주 40시간 근무 기준</small><div class="inp"><input id="m" inputmode="numeric" data-unit="year" value="3,000,000"><span>원</span></div></label>
+  <div class="f" style="display:grid;gap:6px;font-weight:700">일한 날<div class="seg" id="day"><button type="button" data-v="week" aria-pressed="true">평일(근무일)</button><button type="button" data-v="hol" aria-pressed="false">휴일</button></div></div>
+  <label class="f">계산할 시간<small>휴게시간을 뺀 하루 시간. 초과근무만 따로 넣어도 됩니다.</small><div class="inp"><input id="t" inputmode="decimal" value="1"><span>시간</span></div></label>
+  <div class="row2">
+    <label class="f">그중 야간<small>밤 10시~오전 6시</small><div class="inp"><input id="n" inputmode="decimal" value="1"><span>시간</span></div></label>
+    <label class="f">그중 8시간 초과<small>평일은 연장근로</small><div class="inp"><input id="o" inputmode="decimal" value="0"><span>시간</span></div></label>
+  </div>
+  <label class="f">같은 근무를 한 날<div class="inp"><input id="d" inputmode="numeric" data-unit="year" value="1"><span>일</span></div></label>
+  <label class="chk"><input type="checkbox" id="five" checked><span>상시 근로자 5인 이상 사업장</span></label>
+</div>
+<div class="result" aria-live="polite"><div class="lbl">가산분을 더한 금액 (세전)</div><div class="big" id="out">-</div><div class="sub" id="outwon"></div></div>
+<div class="steps" id="steps"></div></div>
+<div class="note">
+<p>근로기준법 제56조에 따라 야간 50%, 연장 50%, 휴일 8시간 이내 50%, 휴일 8시간 초과분 100%를 통상시급에 더했습니다. 야간이 연장이나 휴일과 겹치면 가산분을 각각 더합니다.</p>
+<p>월급은 209시간으로 나눠 통상시급을 구했습니다. 주 40시간보다 짧게 일하면 나누는 시간이 달라지니 시급으로 넣어 주세요. 하루 8시간을 안 넘겨도 주 40시간을 넘긴 시간은 연장근로라 '8시간 초과' 칸에 넣습니다.</p>
+<p>5인 미만 사업장은 가산수당 의무가 없어 일한 시간만큼의 시급만 계산합니다. 계약서에 수당을 주기로 적혀 있으면 계약서를 따릅니다.</p>
+<p>주휴수당, 유급휴일에 원래 받는 하루치 임금, 단시간 근로자의 초과근로, 포괄임금 계약, 세금과 4대 보험료는 넣지 않았습니다. 정확한 금액은 고용노동부 상담센터(1350)에 확인하세요.</p>
+</div>
+<a class="blog" href="https://blog.naver.com/sky_hama">자유영혼님의 블로그에서 설명 글 보기</a>
+</div>
+<script src="calc.js"></script>
+<script>
+function $(i){return document.getElementById(i);}
+function fmt(v){return Math.round(v).toLocaleString('ko-KR')+'원';}
+function hr(v){return (Math.round(v*100)/100).toLocaleString('ko-KR')+'시간';}
+var kind=C.seg('kind',function(){calc();}),day=C.seg('day',function(){calc();});
+function calc(){
+  var mon=kind()==='month',hol=day()==='hol',five=$('five').checked;
+  $('box-w').style.display=mon?'none':'';$('box-m').style.display=mon?'':'none';
+  var w=mon?C.num('m')/209:C.num('w');
+  var t=Math.min(C.num('t'),24),n=Math.min(C.num('n'),t,8),o=Math.max(Math.min(C.num('o'),t),t-8,0),d=C.num('d');
+  var base=w*t,pn=five?w*0.5*n:0,po=five?w*(hol?1:0.5)*o:0,ph=five&&hol?w*0.5*(t-o):0,add=pn+po+ph;
+  $('out').textContent=fmt((base+add)*d);
+  $('outwon').textContent=five?'이 가운데 가산분 '+fmt(add*d):'5인 미만 사업장은 가산수당 의무가 없습니다';
+  var r=[[mon?'통상시급 (월 기본급 ÷ 209)':'통상시급',fmt(w)],['기본 임금 ('+hr(t)+')',fmt(base)]];
+  if(five){
+    if(n>0)r.push(['야간 가산 50% ('+hr(n)+')',fmt(pn)]);
+    if(hol&&t-o>0)r.push(['휴일 8시간 이내 50% ('+hr(t-o)+')',fmt(ph)]);
+    if(o>0)r.push([(hol?'휴일 8시간 초과 100% (':'연장 가산 50% (')+hr(o)+')',fmt(po)]);
+  }
+  r.push(['하루 금액',fmt(base+add)]);
+  r.push([d.toLocaleString('ko-KR')+'일 합계 (세전)',fmt((base+add)*d),1]);
+  C.steps($('steps'),r);
+}
+// 시간 칸은 7.5처럼 소수점을 받는다
+['t','n','o'].forEach(function(i){$(i).addEventListener('input',function(){$(i).value=$(i).value.replace(/[^\d.]/g,'').replace(/(\..*)\./g,'$1');calc();});});
+$('five').addEventListener('change',calc);
+C.bind(['w','m','d'],calc);
+function pick(g,v){$(g).querySelector('[data-v="'+v+'"]').click();}
+function ex(k,dv,t,n,o){pick('kind',k);pick('day',dv);C.set('w','10700');C.set('m','3000000');C.set('d','1');$('t').value=t;$('n').value=n;$('o').value=o;$('five').checked=true;calc();}
+$('ex1').onclick=function(){ex('hour','week',1,1,0);};
+$('ex2').onclick=function(){ex('hour','week',7,7,0);};
+$('ex3').onclick=function(){ex('hour','week',6,2,6);};
+$('ex4').onclick=function(){ex('month','week',2,2,2);};
+</script></body></html>
