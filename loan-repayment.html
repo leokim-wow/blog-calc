@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>원리금균등·원금균등 비교 계산기</title>
+<meta name="description" content="대출 원금, 금리, 기간을 넣으면 원리금균등·원금균등·만기일시 상환의 월 납입액과 총이자를 비교합니다.">
+<link rel="stylesheet" href="calc.css"></head>
+<body><div class="wrap">
+<div class="top"><span>고정금리 가정 · 대략 계산</span><a href="./">계산기 모음</a></div>
+<h1>원리금균등·원금균등 비교 계산기</h1>
+<p class="lead">대출 원금과 금리, 기간을 넣으면 상환 방식별 월 납입액과 총이자가 나옵니다. 원금균등의 월 납입액이 더 적어지는 시점도 확인할 수 있습니다.</p>
+<div class="ex"><button type="button" id="ex1">예시: 1억 원 30년 연 4.5%</button><button type="button" id="ex2">예시: 3억 원 30년 연 4.5%</button></div>
+<div class="card"><div class="form">
+  <label class="f">대출 원금<div class="inp"><input id="a" inputmode="numeric" value="10,000"><span>만원</span></div><div class="won" id="a-won"></div></label>
+  <div class="row2">
+    <label class="f">연 금리<div class="inp"><input id="r" inputmode="decimal" value="4.5"><span>%</span></div></label>
+    <label class="f">대출 기간<div class="inp"><input id="y" inputmode="numeric" data-unit="year" value="30"><span>년</span></div></label>
+  </div>
+  <label class="f">거치 기간<small>이자만 내는 기간입니다. 대출 기간 안에 포함해 계산하며, 없으면 0으로 두세요.</small><div class="inp"><input id="g" inputmode="numeric" data-unit="year" value="0"><span>년</span></div></label>
+</div>
+<div class="result" aria-live="polite"><div class="lbl">두 방식의 총이자 차이</div><div class="big" id="out">-</div><div class="sub" id="outwon"></div></div>
+<div class="steps" id="steps"></div></div>
+<div class="note">
+<p>원리금균등 월 납입액 = 원금 × 월 금리 × (1+월 금리)^개월 수 ÷ ((1+월 금리)^개월 수 − 1). 월 금리는 연 금리를 12로 나눈 값입니다.</p>
+<p>원금균등은 원금을 개월 수로 나눈 금액에 남은 원금의 한 달 이자를 더합니다. 만기일시는 매달 이자만 내고 원금은 만기에 갚습니다.</p>
+<p>변동금리, 중도상환과 수수료, 인지세·보증료, 날짜 수에 따른 이자 계산과 은행별 원 단위 처리는 반영하지 않았습니다. 정확한 금액은 대출받을 은행의 상환 예정표에서 확인하세요.</p>
+</div>
+<a class="blog" href="https://blog.naver.com/sky_hama">자유영혼님의 블로그에서 설명 글 보기</a>
+</div>
+<script src="calc.js"></script>
+<script>
+function W(x){return Math.max(0,Math.round(x)).toLocaleString('ko-KR')+'원';}
+function calc(){
+  var P=C.num('a')*10000,i=C.num('r')/1200,Y=Math.floor(C.num('y')),G=Math.floor(C.num('g')),N=Y*12,g=G*12,n=N-g;
+  var out=document.getElementById('out'),sub=document.getElementById('outwon'),st=document.getElementById('steps');
+  function stop(t){out.textContent='-';sub.textContent=t;C.steps(st,[]);}
+  if(P<=0||N<1) return stop('원금과 기간을 넣어 주세요');
+  if(Y>50) return stop('대출 기간은 50년까지 넣을 수 있습니다');
+  if(n<1) return stop('거치 기간은 대출 기간보다 짧아야 합니다');
+  var q=Math.pow(1+i,n), A=i>0?P*i*q/(q-1):P/n, gi=P*i*g;
+  var per=P/n, first=per+P*i, last=per+per*i;
+  var I1=A*n-P+gi, I2=P*i*(n+1)/2+gi, I3=P*i*N, d=I1-I2, cross=0;
+  if(i>0) for(var k=1;k<=n;k++){ if(per+(P-(k-1)*per)*i<A-1e-6){cross=k+g;break;} }
+  out.textContent=W(Math.max(0,d));
+  sub.textContent=i>0&&d>=0.5?'원금균등의 총이자가 더 적습니다':'두 방식의 총이자가 같습니다';
+  var rows=[];
+  if(g) rows.push(['거치 기간 월 이자',W(P*i)]);
+  rows.push(['원리금균등 월 납입액',W(A)],['원리금균등 총이자',W(I1),1]);
+  rows.push(['원금균등 첫 달 납입액'+(g?' (거치 후)':''),W(first)],['원금균등 마지막 달',W(last)],['원금균등 총이자',W(I2),1]);
+  if(cross) rows.push(['원금균등 납입액이 더 적어지는 때',cross+'회차부터']);
+  rows.push(['만기일시 월 이자',W(P*i)],['만기일시 총이자',W(I3),1]);
+  C.steps(st,rows);
+}
+C.bind(['a','y','g'],calc);
+var rEl=document.getElementById('r');
+rEl.addEventListener('input',function(){var v=rEl.value.replace(/[^\d.]/g,'');var p=v.split('.');if(p.length>2)v=p[0]+'.'+p.slice(1).join('');rEl.value=v;calc();});
+calc();
+function ex(a){C.set('a',a);C.set('y','30');C.set('g','0');rEl.value='4.5';calc();}
+document.getElementById('ex1').onclick=function(){ex('10000');};
+document.getElementById('ex2').onclick=function(){ex('30000');};
+</script></body></html>
