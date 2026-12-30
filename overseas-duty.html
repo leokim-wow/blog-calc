@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>해외직구 관세 계산기 (피규어·완구)</title>
+<meta name="description" content="물건값과 국제 배송비를 넣으면 해외직구 면세 여부와 관세, 부가세를 계산합니다. 피규어·완구 기본세율 8%, 2026년 기준.">
+<link rel="stylesheet" href="calc.css"></head>
+<body><div class="wrap">
+<div class="top"><span>2026년 12월 기준 · 대략 계산</span><a href="./">계산기 모음</a></div>
+<h1>해외직구 관세 계산기 (피규어·완구)</h1>
+<p class="lead">물건값과 국제 배송비를 넣으면 면세인지, 세금이 붙는다면 관세와 부가세가 얼마인지 나옵니다.</p>
+<div class="ex"><button type="button" id="ex1">예시: 과세가격 30만 원</button><button type="button" id="ex2">예시: 100달러 2개 묶음 배송</button><button type="button" id="ex3">예시: 물건값 150달러</button></div>
+<div class="card"><div class="form">
+  <div class="f" style="display:grid;gap:6px;font-weight:700">보내는 나라<div class="seg" id="from"><button type="button" data-v="etc" aria-pressed="true">일본·중국·유럽 등</button><button type="button" data-v="us" aria-pressed="false">미국</button></div></div>
+  <div class="f" style="display:grid;gap:6px;font-weight:700">입력할 돈 단위<div class="seg" id="cur"><button type="button" data-v="krw" aria-pressed="true">원</button><button type="button" data-v="usd" aria-pressed="false">달러</button></div></div>
+  <label class="f">물건값<small>현지에서 붙는 세금과 판매국 안 배송비까지 더한 금액. 묶음 배송이면 전부 합친 금액</small><div class="inp"><input id="p" inputmode="decimal" value="270,000"><span class="u">원</span></div></label>
+  <label class="f">국제 배송비·보험료<small>한국까지 오는 비용</small><div class="inp"><input id="s" inputmode="decimal" value="30,000"><span class="u">원</span></div></label>
+  <div class="row2">
+    <label class="f">과세환율<small>1달러당 원. 매주 바뀝니다</small><div class="inp"><input id="x" inputmode="decimal" value="1,338.48"><span>원</span></div></label>
+    <label class="f">관세율<small>피규어·완구 기본 8%</small><div class="inp"><input id="r" inputmode="decimal" value="8"><span>%</span></div></label>
+  </div>
+</div>
+<div class="result" aria-live="polite"><div class="lbl">낼 세금 (관세 + 부가세)</div><div class="big" id="out">-</div><div class="sub" id="outwon"></div></div>
+<div class="steps" id="steps"></div></div>
+<div class="note">
+<p>물건값이 150달러 이하이면 면세입니다. 미국에서 오는 목록통관 물품은 200달러까지 면세입니다. 한도를 넘으면 물건값에 국제 배송비와 보험료를 더한 과세가격 전체에 세금이 붙습니다.</p>
+<p>관세는 과세가격 × 관세율, 부가세는 (과세가격 + 관세) × 10%이고 원 미만은 버립니다. 환율 칸에는 2026년 12월 31일 관세청 과세환율을 넣어 두었습니다. 통관하는 주의 환율로 바꿔 계산하세요.</p>
+<p>본인이 쓸 물건 기준입니다. 간이세율, FTA 협정세율, 개별소비세, 통관 수수료는 반영하지 않았습니다. 품목 분류와 원산지에 따라 세율이 달라질 수 있고, 의약품이나 식품처럼 목록통관이 안 되는 물건은 미국에서 와도 150달러가 기준입니다. 정확한 금액은 관세청 예상세액 조회나 관세청 고객지원센터 125번에서 확인하세요.</p>
+</div>
+<a class="blog" href="https://blog.naver.com/sky_hama">자유영혼님의 블로그에서 설명 글 보기</a>
+</div>
+<script src="calc.js"></script>
+<script>
+var from,cur;
+function el(id){return document.getElementById(id);}
+function pick(g,v){document.querySelectorAll('#'+g+' button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===v?'true':'false');});}
+function fmt(v){                       // 쉼표 넣기, 소수점은 그대로 둠
+  v=String(v).replace(/[^\d.]/g,'');var a=v.split('.');
+  var i=a[0]?parseInt(a[0],10).toLocaleString('ko-KR'):'';
+  return a.length>1?(i||'0')+'.'+a.slice(1).join('').slice(0,2):i;
+}
+function wonR(x){return Math.round(x).toLocaleString('ko-KR')+'원';}
+function usd(x){return (Math.round(x*100)/100).toLocaleString('ko-KR')+'달러';}
+function calc(){
+  if(!from||!cur)return;
+  var us=from()==='us',d=cur()==='usd',p=C.num('p'),s=C.num('s'),x=C.num('x'),r=C.num('r');
+  document.querySelectorAll('.u').forEach(function(u){u.textContent=d?'달러':'원';});
+  var out=el('out'),sub=el('outwon'),st=el('steps'),lim=us?200:150;
+  if(p<=0||x<=0){out.textContent='-';sub.textContent='물건값과 환율을 넣어 주세요';C.steps(st,[]);return;}
+  var pw=d?p*x:p, sw=d?s*x:s, pu=d?p:p/x, over=d?p>lim:p>lim*x;
+  var base=Math.floor(pw+sw+1e-6);
+  var rows=[['면세 한도',lim+'달러 (약 '+wonR(Math.floor(lim*x))+')'],['물건값',usd(pu)+' (약 '+wonR(pw)+')']];
+  if(!over){
+    out.textContent='0원 (면세)';
+    sub.textContent='물건값이 '+lim+'달러 이하입니다. 국제 배송비는 한도 계산에서 빠집니다';
+    rows.push(['관세 + 부가세','0원',1]);
+  }else{
+    var g=Math.floor(base*r/100+1e-6),v=Math.floor((base+g)*0.1+1e-6),t=g+v;
+    out.textContent=wonR(t);
+    sub.textContent='과세가격의 약 '+(Math.round(t/base*1000)/10)+'% · 물건값·배송비와 합치면 '+wonR(base+t);
+    rows.push(['과세가격 (물건값 + 국제 배송비)',wonR(base)],['관세 (과세가격 × '+r+'%)',wonR(g)],['부가세 ((과세가격 + 관세) × 10%)',wonR(v)],['관세 + 부가세',wonR(t),1]);
+  }
+  C.steps(st,rows);
+}
+from=C.seg('from',calc);
+var curGet=C.seg('cur',function(){
+  var d=curGet()==='usd',x=C.num('x');           // 단위를 바꾸면 입력한 금액도 환산
+  if(d!==wasUsd&&x>0){['p','s'].forEach(function(id){var v=C.num(id);el(id).value=fmt(d?(v/x).toFixed(2):Math.round(v*x));});}
+  wasUsd=d;calc();
+}),wasUsd=false;
+cur=curGet;
+['p','s','x','r'].forEach(function(id){el(id).addEventListener('input',function(){el(id).value=fmt(el(id).value);calc();});});
+function ex(f,c,p,s){pick('from',f);pick('cur',c);wasUsd=c==='usd';el('p').value=fmt(p);el('s').value=fmt(s);el('r').value='8';calc();}
+el('ex1').onclick=function(){ex('etc','krw','270000','30000');};
+el('ex2').onclick=function(){ex('etc','usd','200','0');};
+el('ex3').onclick=function(){ex('etc','usd','150','20');};
+calc();
+</script></body></html>
