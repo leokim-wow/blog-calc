@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>월세 세액공제 계산기 (2027년 한도 1,400만 원)</title>
+<meta name="description" content="월세와 낸 개월 수, 총급여를 넣으면 월세 세액공제액을 바로 계산합니다. 2026년·2027년 지급분 한도 비교.">
+<link rel="stylesheet" href="calc.css"><style>.seg button{word-break:keep-all}</style></head>
+<body><div class="wrap">
+<div class="top"><span>2026·2027년 지급분 기준 · 대략 계산</span><a href="./">계산기 모음</a></div>
+<h1>월세 세액공제 계산기</h1>
+<p class="lead">월세와 낸 개월 수를 넣으면 세금에서 빠지는 금액을 보여 줍니다. 결정세액을 함께 넣으면 실제로 줄어드는 금액까지 계산합니다.</p>
+<div class="ex"><button type="button" id="ex1">예시: 월 60만원, 17%</button><button type="button" id="ex2">예시: 월 100만원, 17%</button><button type="button" id="ex3">예시: 총급여 6,000만원 청년, 월 120만원</button></div>
+<div class="card"><div class="form">
+  <div class="row2">
+    <label class="f">월세<small>관리비는 빼고</small><div class="inp"><input id="m" inputmode="numeric" value="100"><span>만원</span></div><div class="won" id="m-won"></div></label>
+    <label class="f">낸 개월 수<small>그해에 낸 달만</small><div class="inp"><input id="n" inputmode="numeric" data-unit="year" value="12"><span>개월</span></div></label>
+  </div>
+  <div class="f" style="display:grid;gap:6px;font-size:15px;font-weight:700">월세를 낸 해<div class="seg" id="yr"><button type="button" data-v="2026" aria-pressed="false">2026년</button><button type="button" data-v="2027" aria-pressed="true">2027년</button></div></div>
+  <div class="f" style="display:grid;gap:6px;font-size:15px;font-weight:700">총급여<div class="seg" id="pay"><button type="button" data-v="a" aria-pressed="true">5,500만원<br>이하</button><button type="button" data-v="b" aria-pressed="false">8,000만원<br>이하</button><button type="button" data-v="c" aria-pressed="false">8,000만원<br>초과</button></div></div>
+  <label class="chk"><input type="checkbox" id="young"><span>청년입니다 (정부안 기준 15~34세, 군 복무 기간은 더함)</span></label>
+  <label class="f">예상 결정세액 (선택)<small>모르면 비워 두세요. 작년 원천징수영수증의 결정세액 중 소득세를 참고하면 됩니다</small><div class="inp"><input id="t" inputmode="numeric" value=""><span>만원</span></div><div class="won" id="t-won"></div></label>
+</div>
+<div class="result" aria-live="polite"><div class="lbl">월세 세액공제액</div><div class="big" id="out">-</div><div class="sub" id="outwon"></div></div>
+<div class="steps" id="steps"></div></div>
+<div class="note">
+<p>공제액은 1년 동안 낸 월세(한도 이내)에 공제율을 곱한 금액입니다. 한도는 2026년에 낸 월세 1,000만 원, 2027년 1월 1일 이후에 낸 월세 1,400만 원입니다. 공제율은 총급여 5,500만 원 이하 17%, 8,000만 원 이하 15%이고, 청년은 2027~2029년에 낸 월세에 17%를 적용합니다(조세특례제한법 제95조의2).</p>
+<p>종합소득금액 기준(17% 4,500만 원, 15% 7,000만 원)과 무주택, 집 크기·기준시가, 전입신고 요건은 따로 확인하지 않습니다. 배우자가 낸 월세와 다른 세액공제와의 순서도 넣지 않았습니다. 공제액의 10%만큼 함께 줄어드는 지방소득세는 결과에 더하지 않았습니다.</p>
+<p>청년 나이는 시행령에서 정합니다. 정확한 금액과 대상 여부는 홈택스나 국세상담센터 126에서 확인하세요.</p>
+</div>
+<a class="blog" href="https://blog.naver.com/sky_hama">자유영혼님의 블로그에서 설명 글 보기</a>
+</div>
+<script src="calc.js"></script>
+<script>
+var yr=function(){return '2027';},pay=function(){return 'a';};
+function calc(){
+  var m=C.num('m'),n=Math.min(12,Math.floor(C.num('n'))),y=yr(),p=pay(),young=document.getElementById('young').checked;
+  var raw=String(document.getElementById('t').value||'').replace(/[^\d]/g,''),hasT=raw!=='',t=hasT?parseInt(raw,10):0;
+  var cap=y==='2027'?1400:1000,total=m*n,base=Math.min(total,cap);
+  var rate=p==='c'?0:(p==='a'||(young&&y==='2027')?17:15);
+  var cr=base*rate/100,real=hasT?Math.min(cr,t):cr;
+  document.getElementById('out').textContent=real>0?C.won(real):'0원';
+  var s='';
+  if(p==='c')s='총급여가 8,000만 원을 넘으면 공제 대상이 아닙니다.';
+  else if(hasT&&t<cr)s='결정세액 '+C.won(t)+'까지만 줄어듭니다.';
+  else if(total>cap)s='한도를 넘은 '+C.won(total-cap)+'은 공제에서 빠집니다.';
+  if(C.num('n')>12)s='12개월까지만 계산했습니다. '+s;
+  document.getElementById('outwon').textContent=s;
+  var rows=[['1년 월세 ('+n+'개월)',C.won(total)],['공제 한도 ('+y+'년 지급분)',C.won(cap)],['공제 대상 월세',C.won(base)],['공제율',rate?rate+'%':'대상 아님']];
+  if(hasT)rows.push(['계산한 공제액',C.won(cr)],['결정세액',C.won(t)]);
+  rows.push(['세액공제액',C.won(real),1]);
+  C.steps(document.getElementById('steps'),rows);
+}
+yr=C.seg('yr',calc);pay=C.seg('pay',calc);
+document.getElementById('young').addEventListener('change',calc);
+C.bind(['m','n','t'],calc);
+function pick(g,v){document.querySelector('#'+g+' [data-v="'+v+'"]').click();}
+function ex(m,p,young){pick('yr','2027');pick('pay',p);document.getElementById('young').checked=young;C.set('n','12');C.set('t','');C.set('m',String(m));}
+document.getElementById('ex1').onclick=function(){ex(60,'a',false);};
+document.getElementById('ex2').onclick=function(){ex(100,'a',false);};
+document.getElementById('ex3').onclick=function(){ex(120,'b',true);};
+</script></body></html>
